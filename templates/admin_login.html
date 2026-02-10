@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login - Secret Platform{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 3rem auto; animation: fadeInUp 0.6s ease;">
+    <div class="card" style="border-left-color: var(--coral); text-align: center;">
+        <div style="margin-bottom: 2rem;">
+            <div style="width: 80px; height: 80px; background: var(--coral); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2.5rem;">
+                🛡️
+            </div>
+            <h1 class="card-title" style="margin-bottom: 0.5rem;">Admin Access</h1>
+            <p style="color: var(--slate);">Restricted area - Authorized personnel only</p>
+        </div>
+
+        <!-- Warning Banner -->
+        <div style="background: rgba(255, 107, 107, 0.15); border: 2px solid var(--coral); border-radius: 12px; padding: 1.25rem; margin-bottom: 2rem;">
+            <div style="display: flex; align-items: start; gap: 1rem; text-align: left;">
+                <span style="font-size: 1.5rem;">⚠️</span>
+                <div>
+                    <h4 style="font-weight: 600; color: var(--coral); margin-bottom: 0.5rem;">
+                        Administrator Login
+                    </h4>
+                    <p style="font-size: 0.85rem; color: var(--slate); margin: 0;">
+                        All access attempts are logged and monitored.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" style="text-align: left;">
+            <div class="form-group">
+                <label for="username" class="form-label">
+                    <span style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span>🛡️</span>
+                        <span>Admin Username</span>
+                    </span>
+                </label>
+                <input 
+                    type="text" 
+                    id="username"
+                    name="username" 
+                    required 
+                    class="form-input"
+                    placeholder="Enter admin username"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">
+                    <span style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span>🔒</span>
+                        <span>Admin Password</span>
+                    </span>
+                </label>
+                <div style="position: relative;">
+                    <input 
+                        type="password" 
+                        id="password"
+                        name="password" 
+                        required 
+                        class="form-input"
+                        placeholder="Enter admin password"
+                        style="padding-right: 3rem;"
+                    >
+                    <button 
+                        type="button" 
+                        onclick="togglePassword()"
+                        style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.25rem; color: var(--slate);"
+                    >
+                        <span id="password-toggle-icon">👁️</span>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;">
+                🚪 Access Dashboard
+            </button>
+        </form>
+
+        <div style="margin: 2rem 0; position: relative; text-align: center;">
+            <div style="position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--sand);"></div>
+        </div>
+
+        <a href="{{ url_for('home') }}" style="color: var(--slate); text-decoration: none; font-size: 0.9rem;">
+            ← Back to Secrets
+        </a>
+    </div>
+
+    <!-- Security Notice -->
+    <div class="card" style="margin-top: 2rem; border-left-color: var(--coral);">
+        <div style="display: flex; align-items: start; gap: 1rem;">
+            <span style="font-size: 1.5rem;">ℹ️</span>
+            <div>
+                <h4 style="font-weight: 600; color: var(--midnight); margin-bottom: 0.5rem;">
+                    Security Notice
+                </h4>
+                <p style="font-size: 0.9rem; color: var(--slate); margin: 0;">
+                    Unauthorized access attempts will be reported and may result in legal action.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword() {
+        const passwordInput = document.getElementById('password');
+        const toggleIcon = document.getElementById('password-toggle-icon');
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleIcon.textContent = '🙈';
+        } else {
+            passwordInput.type = 'password';
+            toggleIcon.textContent = '👁️';
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Secret Platform{% endblock %}
+
+{% block content %}
+<div style="animation: fadeInUp 0.6s ease;">
+    <!-- Header -->
+    <div style="display: flex; justify-content: space-between; align-items: start; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem;">
+        <div>
+            <h2 class="page-title" style="margin-bottom: 0.25rem;">Admin Dashboard</h2>
+            <p class="page-subtitle" style="margin-bottom: 0;">Manage users, secrets, and reports</p>
+        </div>
+        <a href="{{ url_for('admin_logout') }}" class="btn btn-secondary">
+            🚪 Logout
+        </a>
+    </div>
+
+    <!-- Stats Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+        <div class="card" style="border-left-color: var(--ocean);">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div>
+                    <div style="font-size: 2.5rem; font-weight: 700; color: var(--midnight); margin-bottom: 0.25rem;">
+                        {{ users|length }}
+                    </div>
+                    <div style="color: var(--slate); font-weight: 500;">Total Users</div>
+                </div>
+                <div style="font-size: 2.5rem;">👥</div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color: var(--coral);">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div>
+                    <div style="font-size: 2.5rem; font-weight: 700; color: var(--coral); margin-bottom: 0.25rem;">
+                        {{ reports|length }}
+                    </div>
+                    <div style="color: var(--slate); font-weight: 500;">Pending Reports</div>
+                </div>
+                <div style="font-size: 2.5rem;">🚩</div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color: var(--ocean);">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div>
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--ocean); margin-bottom: 0.25rem;">
+                        Active
+                    </div>
+                    <div style="color: var(--slate); font-weight: 500;">System Status</div>
+                </div>
+                <div style="font-size: 2.5rem;">✅</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Section -->
+    <div style="margin-bottom: 3rem;">
+        <h3 style="font-family: 'DM Serif Display', serif; font-size: 1.75rem; color: var(--midnight); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <span>🚩</span>
+            <span>Recent Reports</span>
+        </h3>
+        
+        {% if reports %}
+            <div style="display: grid; gap: 1.5rem;">
+                {% for report in reports %}
+                    <div class="card" style="border-left-color: var(--coral);">
+                        <div style="display: flex; justify-content: space-between; align-items: start; gap: 1.5rem; flex-wrap: wrap;">
+                            <div style="flex: 1; min-width: 250px;">
+                                <div style="margin-bottom: 0.75rem;">
+                                    {% if report[4] == 'comment' %}
+                                        <span class="category-tag" style="background: rgba(147, 51, 234, 0.15); border-color: #9333ea; color: var(--midnight);">
+                                            COMMENT REPORT
+                                        </span>
+                                    {% else %}
+                                        <span class="category-tag general">
+                                            SECRET REPORT
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                
+                                <h3 style="font-family: 'DM Serif Display', serif; font-size: 1.25rem; color: var(--midnight); margin-bottom: 0.75rem;">
+                                    {{ report[5] if report[5] else 'Untitled' }}
+                                </h3>
+                                <p style="color: var(--slate); margin-bottom: 0.75rem;">
+                                    <strong>Reason:</strong> {{ report[2] }}
+                                </p>
+                                {% if report[6] %}
+                                    <p style="color: var(--slate); font-size: 0.9rem; margin-bottom: 0.75rem;">
+                                        {{ report[6][:100] }}...
+                                    </p>
+                                {% endif %}
+                                <div style="font-size: 0.9rem; color: var(--slate); display: flex; align-items: center; gap: 0.5rem;">
+                                    <span>🕐</span>
+                                    <span title="{{ report[3]|format_time }}">{{ report[3]|relative_time }}</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                                {% if report[4] == 'comment' %}
+                                    <a href="/secret/{{ report[7] }}" class="btn btn-primary" style="white-space: nowrap; text-align: center;">
+                                        👁️ View Secret
+                                    </a>
+                                    <a href="{{ url_for('dismiss_report', report_id=report[0]) }}" class="btn btn-outline" style="white-space: nowrap; text-align: center;">
+                                        ✖️ Dismiss
+                                    </a>
+                                    <a href="{{ url_for('delete_comment', comment_id=report[1]) }}" class="btn btn-secondary" style="white-space: nowrap; text-align: center;">
+                                        🗑️ Delete Comment
+                                    </a>
+                                {% else %}
+                                    <a href="/secret/{{ report[1] }}" class="btn btn-primary" style="white-space: nowrap; text-align: center;">
+                                        👁️ View
+                                    </a>
+                                    <a href="{{ url_for('dismiss_report', report_id=report[0]) }}" class="btn btn-outline" style="white-space: nowrap; text-align: center;">
+                                        ✖️ Dismiss
+                                    </a>
+                                    <a href="{{ url_for('delete_secret', secret_id=report[1]) }}" class="btn btn-secondary" style="white-space: nowrap; text-align: center;">
+                                        🗑️ Delete
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card" style="text-align: center; padding: 3rem; border-left-color: var(--ocean);">
+                <span style="font-size: 4rem; display: block; margin-bottom: 1rem;">✅</span>
+                <h3 class="card-title" style="margin: 0;">No Pending Reports</h3>
+                <p style="color: var(--slate); margin-top: 0.5rem;">All reports have been addressed.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Users Section -->
+    <div>
+        <h3 style="font-family: 'DM Serif Display', serif; font-size: 1.75rem; color: var(--midnight); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <span>👥</span>
+            <span>Recent Users</span>
+        </h3>
+        
+        {% if users %}
+            <div style="display: grid; gap: 1.5rem;">
+                {% for user in users %}
+                    <div class="card" style="border-left-color: var(--ocean);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <div style="width: 56px; height: 56px; background: var(--ocean); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.75rem;">
+                                    🎭
+                                </div>
+                                <div>
+                                    <p style="font-weight: 600; color: var(--midnight); margin-bottom: 0.25rem; font-size: 1.1rem;">
+                                        {{ user[1] }}
+                                    </p>
+                                    <p style="font-size: 0.9rem; color: var(--slate);">
+                                        User ID: {{ user[0] }}
+                                    </p>
+                                </div>
+                            </div>
+                            <a href="{{ url_for('admin_user_secrets', identity=user[1]) }}" class="btn btn-primary">
+                                👁️ View Secrets
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card" style="text-align: center; padding: 3rem; border-left-color: var(--slate);">
+                <span style="font-size: 4rem; display: block; margin-bottom: 1rem;">👥</span>
+                <h3 class="card-title" style="margin: 0;">No Users Yet</h3>
+                <p style="color: var(--slate); margin-top: 0.5rem;">No users have registered.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

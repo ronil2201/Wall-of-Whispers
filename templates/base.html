@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Secret Platform{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --charcoal: #1a1a1a;
+            --slate: #2d2d2d;
+            --cream: #f8f5f0;
+            --sand: #e8e3db;
+            --coral: #ff6b6b;
+            --ocean: #4ecdc4;
+            --midnight: #1e3a5f;
+            --gold: #ffd93d;
+            --shadow: rgba(0, 0, 0, 0.12);
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--sand) 100%);
+            background-attachment: fixed;
+            color: var(--charcoal);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navigation */
+        .nav-bar {
+            background: var(--charcoal);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 12px var(--shadow);
+            position: relative;
+        }
+
+        .logo {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem;
+            color: var(--cream);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid var(--cream);
+            background: transparent;
+            color: var(--cream);
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .nav-btn:hover {
+            background: var(--cream);
+            color: var(--charcoal);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.primary {
+            background: var(--ocean);
+            border-color: var(--ocean);
+            color: white;
+        }
+
+        .nav-btn.primary:hover {
+            background: #3db8af;
+            border-color: #3db8af;
+        }
+
+        .nav-btn.secondary {
+            background: var(--coral);
+            border-color: var(--coral);
+            color: white;
+        }
+
+        .nav-btn.secondary:hover {
+            background: #ff5252;
+            border-color: #ff5252;
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1rem;
+            background: rgba(248, 245, 240, 0.1);
+            border-radius: 50px;
+            color: var(--cream);
+            font-size: 0.9rem;
+            border: 1px solid rgba(248, 245, 240, 0.2);
+        }
+
+        /* Hamburger Menu */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 0.25rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: var(--cream);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-menu {
+            display: none;
+            background: var(--slate);
+            padding: 1rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 9999;
+            overflow-y: auto;
+            padding-top: 5rem;
+        }
+
+        .mobile-menu.active {
+            display: block;
+        }
+
+        .mobile-menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 9998;
+            display: none;
+        }
+
+        .mobile-menu-overlay.active {
+            display: block;
+        }
+
+        .mobile-menu-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--charcoal);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10000;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .close-menu {
+            font-size: 2rem;
+            color: var(--cream);
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            line-height: 1;
+        }
+
+        .mobile-menu a, .mobile-menu .nav-btn {
+            display: block;
+            margin: 0.5rem 0;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .content {
+            max-width: 1400px;
+            width: 95%;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            flex: 1;
+        }
+
+        /* Page Title */
+        .page-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            color: var(--midnight);
+            margin-bottom: 0.5rem;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .page-subtitle {
+            color: var(--slate);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.6s 0.1s ease both;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 12px var(--shadow);
+            border-left: 4px solid var(--ocean);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px var(--shadow);
+        }
+
+        .card-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem;
+            color: var(--midnight);
+            margin-bottom: 1rem;
+        }
+
+        .card-meta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+            font-size: 0.9rem;
+            color: var(--slate);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--midnight);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--sand);
+            border-radius: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            color: var(--charcoal);
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--ocean);
+            box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.875rem 2rem;
+            border: 2px solid var(--midnight);
+            background: var(--midnight);
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: var(--charcoal);
+            border-color: var(--charcoal);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .btn-primary {
+            background: var(--ocean);
+            border-color: var(--ocean);
+        }
+
+        .btn-primary:hover {
+            background: #3db8af;
+            border-color: #3db8af;
+        }
+
+        .btn-secondary {
+            background: var(--coral);
+            border-color: var(--coral);
+        }
+
+        .btn-secondary:hover {
+            background: #ff5252;
+            border-color: #ff5252;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--midnight);
+        }
+
+        .btn-outline:hover {
+            background: var(--midnight);
+            color: white;
+        }
+
+        /* Flash Messages */
+        .flash-message {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideDown 0.4s ease;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .flash-message.success {
+            background: rgba(78, 205, 196, 0.15);
+            border: 2px solid var(--ocean);
+            color: var(--midnight);
+        }
+
+        .flash-message.error {
+            background: rgba(255, 107, 107, 0.15);
+            border: 2px solid var(--coral);
+            color: var(--midnight);
+        }
+
+        .flash-message.info {
+            background: rgba(255, 217, 61, 0.15);
+            border: 2px solid var(--gold);
+            color: var(--midnight);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--charcoal);
+            color: var(--cream);
+            padding: 1rem 0;
+            margin-top: auto;
+            border-top: 3px solid var(--ocean);
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            width: 95%;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .footer-links a {
+            color: var(--cream);
+            text-decoration: none;
+            font-size: 0.85rem;
+            opacity: 0.85;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .footer-links a:hover {
+            opacity: 1;
+            color: var(--ocean);
+            transform: translateY(-1px);
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .footer-social a {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(78, 205, 196, 0.15);
+            border-radius: 50%;
+            color: var(--cream);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .footer-social a:hover {
+            background: var(--ocean);
+            transform: translateY(-2px) scale(1.1);
+            box-shadow: 0 4px 12px rgba(78, 205, 196, 0.4);
+        }
+
+        /* Category Tags */
+        .category-tag {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 2px solid;
+            transition: all 0.3s ease;
+        }
+
+        .category-tag.general {
+            background: rgba(78, 205, 196, 0.15);
+            border-color: var(--ocean);
+            color: var(--midnight);
+        }
+
+        .category-tag.love {
+            background: rgba(255, 107, 107, 0.15);
+            border-color: var(--coral);
+            color: var(--midnight);
+        }
+
+        .category-tag.confession {
+            background: rgba(30, 58, 95, 0.15);
+            border-color: var(--midnight);
+            color: var(--midnight);
+        }
+
+        .category-tag.funny {
+            background: rgba(255, 217, 61, 0.15);
+            border-color: var(--gold);
+            color: var(--charcoal);
+        }
+
+        .category-tag.sad {
+            background: rgba(45, 45, 45, 0.15);
+            border-color: var(--slate);
+            color: var(--charcoal);
+        }
+
+        .category-tag.work {
+            background: rgba(78, 205, 196, 0.15);
+            border-color: var(--ocean);
+            color: var(--midnight);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Mobile Bottom Navigation */
+        .mobile-bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, var(--charcoal), #242424);
+            border-top: 2px solid var(--ocean);
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25);
+            z-index: 1000;
+            padding: 0.4rem 0 0.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .mobile-bottom-nav-items {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 0 0.5rem;
+        }
+
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.15rem;
+            padding: 0.35rem 0.5rem;
+            color: rgba(248, 245, 240, 0.7);
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 12px;
+            min-width: 55px;
+            position: relative;
+        }
+
+        .mobile-nav-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%) scaleX(0);
+            width: 30px;
+            height: 3px;
+            background: var(--ocean);
+            border-radius: 0 0 3px 3px;
+            transition: transform 0.3s ease;
+        }
+
+        .mobile-nav-item:active {
+            transform: scale(0.95);
+        }
+
+        .mobile-nav-item.active {
+            color: var(--ocean);
+        }
+
+        .mobile-nav-item.active::before {
+            transform: translateX(-50%) scaleX(1);
+        }
+
+        .mobile-nav-item:hover {
+            background: rgba(78, 205, 196, 0.1);
+            color: var(--ocean);
+        }
+
+        .mobile-nav-item .icon {
+            font-size: 1.3rem;
+            transition: transform 0.3s ease;
+        }
+
+        .mobile-nav-item.active .icon {
+            transform: scale(1.1);
+        }
+
+        .mobile-nav-item .label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hamburger {
+                display: none;
+            }
+
+            .mobile-bottom-nav {
+                display: block;
+            }
+
+            .content {
+                padding: 0 1rem;
+                margin-bottom: 70px; /* Space for compact bottom nav */
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .card {
+                padding: 1rem;
+            }
+
+            .card-title {
+                font-size: 1.25rem;
+            }
+
+            .footer {
+                padding-bottom: 70px; /* Space for bottom nav */
+            }
+
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.75rem;
+            }
+
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 1rem;
+            }
+
+            .footer-social {
+                order: -1;
+            }
+
+            .fab {
+                bottom: 75px; /* Above bottom nav */
+            }
+        }
+
+        /* Loading Spinner */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--slate);
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(78, 205, 196, 0.2);
+            border-top-color: var(--ocean);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Floating Action Button (Mobile) */
+        .fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            background: var(--ocean);
+            color: white;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 20px rgba(78, 205, 196, 0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 999;
+            text-decoration: none;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(78, 205, 196, 0.6);
+        }
+
+        @media (max-width: 768px) {
+            .fab {
+                display: flex;
+            }
+        }
+
+        {% block extra_styles %}{% endblock %}
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav-bar">
+        <div class="logo">
+            <span>🎭</span>
+            <span>Secret Platform</span>
+        </div>
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}" class="nav-btn">🏠 Home</a>
+            <a href="{{ url_for('trending') }}" class="nav-btn">🔥 Trending</a>
+            <a href="{{ url_for('submit_secret') }}" class="nav-btn">➕ Submit</a>
+            {% if session.get('user') %}
+                <div class="user-badge">
+                    <span>👤</span>
+                    <span>{{ session['user'] }}</span>
+                </div>
+                <a href="{{ url_for('profile') }}" class="nav-btn primary">Profile</a>
+                <a href="{{ url_for('logout') }}" class="nav-btn secondary">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="nav-btn">Login</a>
+                <a href="{{ url_for('signup') }}" class="nav-btn primary">Sign Up</a>
+            {% endif %}
+        </div>
+        <div class="hamburger" onclick="toggleMobileMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu-overlay" id="mobileMenuOverlay" onclick="closeMobileMenu()"></div>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <div class="mobile-menu-header">
+            <div class="logo">
+                <span>🎭</span>
+                <span>Secret Platform</span>
+            </div>
+            <button class="close-menu" onclick="closeMobileMenu()">×</button>
+        </div>
+        <div style="padding: 1rem;">
+            <a href="{{ url_for('home') }}" class="nav-btn" style="display: block; margin: 0.75rem 0; text-align: center;">🏠 Home</a>
+            <a href="{{ url_for('trending') }}" class="nav-btn" style="display: block; margin: 0.75rem 0; text-align: center;">🔥 Trending</a>
+            <a href="{{ url_for('submit_secret') }}" class="nav-btn" style="display: block; margin: 0.75rem 0; text-align: center;">➕ Submit</a>
+            {% if session.get('user') %}
+            <div class="user-badge" style="justify-content: center; margin: 1rem 0;">
+                <span>👤</span>
+                <span>{{ session['user'] }}</span>
+            </div>
+            <a href="{{ url_for('profile') }}" class="nav-btn primary" style="display: block; margin: 0.75rem 0; text-align: center;">Profile</a>
+            <a href="{{ url_for('logout') }}" class="nav-btn secondary" style="display: block; margin: 0.75rem 0; text-align: center;">Logout</a>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="nav-btn" style="display: block; margin: 0.75rem 0; text-align: center;">Login</a>
+            <a href="{{ url_for('signup') }}" class="nav-btn primary" style="display: block; margin: 0.75rem 0; text-align: center;">Sign Up</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="content" style="margin-top: 2rem; margin-bottom: 0;">
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        <span style="font-size: 1.5rem;">
+                            {% if category == 'error' %}❌
+                            {% elif category == 'success' %}✅
+                            {% else %}ℹ️{% endif %}
+                        </span>
+                        <span style="flex: 1; font-weight: 500;">{{ message }}</span>
+                        <button onclick="this.parentElement.remove()" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: inherit;">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Floating Action Button (Mobile) -->
+    {% if session.get('user') %}
+    <a href="{{ url_for('submit_secret') }}" class="fab">
+        <span>➕</span>
+    </a>
+    {% endif %}
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-left">
+                <span>🎭</span>
+                <span>© 2026 Secret Platform</span>
+            </div>
+            <!-- <div class="footer-links">
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('trending') }}">Trending</a>
+                <a href="{{ url_for('submit_secret') }}">Submit</a>
+            </div>
+            <div class="footer-social">
+                <a href="#" title="Twitter">🐦</a>
+                <a href="#" title="Instagram">📷</a>
+                <a href="#" title="Discord">💬</a>
+            </div> -->
+        </div>
+    </footer>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav">
+        <div class="mobile-bottom-nav-items">
+            <a href="{{ url_for('home') }}" class="mobile-nav-item">
+                <span class="icon">🏠</span>
+                <span class="label">Home</span>
+            </a>
+            <a href="{{ url_for('trending') }}" class="mobile-nav-item">
+                <span class="icon">🔥</span>
+                <span class="label">Trending</span>
+            </a>
+            <a href="{{ url_for('submit_secret') }}" class="mobile-nav-item">
+                <span class="icon">➕</span>
+                <span class="label">Submit</span>
+            </a>
+            {% if session.get('user') %}
+            <a href="{{ url_for('profile') }}" class="mobile-nav-item">
+                <span class="icon">👤</span>
+                <span class="label">Profile</span>
+            </a>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="mobile-nav-item">
+                <span class="icon">🔐</span>
+                <span class="label">Login</span>
+            </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const overlay = document.getElementById('mobileMenuOverlay');
+            menu.classList.toggle('active');
+            overlay.classList.toggle('active');
+            
+            // Prevent body scroll when menu is open
+            if (menu.classList.contains('active')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = '';
+            }
+        }
+
+        function closeMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const overlay = document.getElementById('mobileMenuOverlay');
+            menu.classList.remove('active');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Close mobile menu when clicking a link
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuLinks = document.querySelectorAll('.mobile-menu a');
+            menuLinks.forEach(link => {
+                link.addEventListener('click', closeMobileMenu);
+            });
+
+            // Highlight active page in mobile bottom nav
+            const currentPath = window.location.pathname;
+            const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
+            mobileNavItems.forEach(item => {
+                const href = item.getAttribute('href');
+                if (href && (currentPath === href || (currentPath === '/' && href.includes('home')))) {
+                    item.classList.add('active');
+                }
+            });
+        });
+    </script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Secret - Secret Platform{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; animation: fadeInUp 0.6s ease;">
+    <div style="text-align: center; margin-bottom: 3rem;">
+        <div style="width: 80px; height: 80px; background: var(--ocean); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2.5rem;">
+            ✍️
+        </div>
+        <h1 class="page-title" style="margin-bottom: 0.5rem;">Share Your Secret</h1>
+        <p class="page-subtitle">Express yourself anonymously in a safe space</p>
+    </div>
+
+    <div class="card" style="border-left-color: var(--ocean);">
+        <form method="POST" action="{{ url_for('submit_secret') }}">
+            <div class="form-group">
+                <label for="title" class="form-label">
+                    Title <span style="color: var(--coral);">*</span>
+                </label>
+                <input 
+                    type="text" 
+                    id="title"
+                    name="title" 
+                    required 
+                    maxlength="200"
+                    class="form-input"
+                    placeholder="Give your secret a compelling title..."
+                >
+                <p style="font-size: 0.85rem; color: var(--slate); margin-top: 0.5rem;">
+                    Make it catchy and intriguing
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="description" class="form-label">
+                    Your Secret <span style="color: var(--coral);">*</span>
+                </label>
+                <textarea 
+                    id="description"
+                    name="description" 
+                    required 
+                    rows="8"
+                    maxlength="2000"
+                    class="form-textarea"
+                    placeholder="Share your thoughts, confessions, or stories... Be honest, be real."
+                ></textarea>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem; font-size: 0.85rem; color: var(--slate);">
+                    <span>Express yourself freely. Your identity is protected.</span>
+                    <span id="char-count" style="font-weight: 600;">0 / 2000</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="category" class="form-label">
+                    Category <span style="color: var(--coral);">*</span>
+                </label>
+                <select 
+                    id="category"
+                    name="category" 
+                    required 
+                    class="form-select"
+                >
+                    <option value="" disabled selected>Choose a category...</option>
+                    <option value="General">🌍 General</option>
+                    <option value="Love">💕 Love</option>
+                    <option value="Confession">🤫 Confession</option>
+                    <option value="Funny">😂 Funny</option>
+                    <option value="Sad">😢 Sad</option>
+                    <option value="Work">💼 Work</option>
+                </select>
+            </div>
+
+            <!-- Privacy Notice -->
+            <div style="background: rgba(78, 205, 196, 0.15); border: 2px solid var(--ocean); border-radius: 12px; padding: 1.25rem; margin: 1.5rem 0;">
+                <div style="display: flex; align-items: start; gap: 1rem;">
+                    <span style="font-size: 1.5rem;">🛡️</span>
+                    <div>
+                        <h4 style="font-weight: 600; color: var(--midnight); margin-bottom: 0.5rem;">
+                            Anonymous & Safe
+                        </h4>
+                        <p style="font-size: 0.9rem; color: var(--slate); margin: 0;">
+                            Your identity is completely protected. Share freely and honestly.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <button type="submit" class="btn btn-primary" style="flex: 1; min-width: 200px;">
+                    📤 Share Secret
+                </button>
+                <a href="{{ url_for('home') }}" class="btn btn-outline" style="flex: 0 0 auto; min-width: 150px; text-align: center;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Guidelines Card -->
+    <div class="card" style="margin-top: 2rem; border-left-color: var(--gold);">
+        <h3 style="font-family: 'DM Serif Display', serif; font-size: 1.25rem; color: var(--midnight); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <span>📖</span>
+            <span>Community Guidelines</span>
+        </h3>
+        <div style="display: grid; gap: 1rem;">
+            <div style="display: flex; align-items: start; gap: 0.75rem;">
+                <span style="font-size: 1.25rem;">✅</span>
+                <span style="color: var(--slate);">Be respectful and considerate of others</span>
+            </div>
+            <div style="display: flex; align-items: start; gap: 0.75rem;">
+                <span style="font-size: 1.25rem;">✅</span>
+                <span style="color: var(--slate);">Share genuine thoughts and experiences</span>
+            </div>
+            <div style="display: flex; align-items: start; gap: 0.75rem;">
+                <span style="font-size: 1.25rem;">❌</span>
+                <span style="color: var(--slate);">No hate speech, harassment, or harmful content</span>
+            </div>
+            <div style="display: flex; align-items: start; gap: 0.75rem;">
+                <span style="font-size: 1.25rem;">❌</span>
+                <span style="color: var(--slate);">No personal information or doxxing</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Character counter
+    const textarea = document.getElementById('description');
+    const charCount = document.getElementById('char-count');
+    
+    textarea.addEventListener('input', function() {
+        const count = this.value.length;
+        charCount.textContent = `${count} / 2000`;
+        
+        if (count > 1800) {
+            charCount.style.color = 'var(--coral)';
+        } else {
+            charCount.style.color = 'var(--slate)';
+        }
+    });
+
+    // Form validation
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const title = document.getElementById('title').value.trim();
+        const description = document.getElementById('description').value.trim();
+        const category = document.getElementById('category').value;
+
+        if (!title || !description || !category) {
+            e.preventDefault();
+            alert('Please fill in all required fields!');
+        }
+    });
+</script>
+{% endblock %}

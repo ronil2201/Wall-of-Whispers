@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}{{ secret[1] }} - Secret Platform{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto; animation: fadeInUp 0.6s ease;">
+    <!-- Back Button -->
+    <div style="margin-bottom: 2rem;">
+        <a href="{{ url_for('home') }}" style="color: var(--slate); text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500; transition: color 0.3s;">
+            <span>←</span>
+            <span>Back to Secrets</span>
+        </a>
+    </div>
+
+    <!-- Secret Content Card -->
+    <div class="card" style="border-left-color: var(--midnight);">
+        <h1 style="font-family: 'DM Serif Display', serif; font-size: clamp(1.75rem, 4vw, 2.5rem); color: var(--midnight); margin-bottom: 1.5rem;">
+            {{ secret[1] }}
+        </h1>
+        
+        <!-- Meta Information -->
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem; padding-bottom: 1.5rem; border-bottom: 2px solid var(--sand); margin-bottom: 1.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--slate);">
+                <span style="font-size: 1.25rem;">👤</span>
+                <span style="font-weight: 600;">{{ secret[6] }}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--slate);" title="{{ secret[8]|format_time }}">
+                <span style="font-size: 1.25rem;">🕐</span>
+                <span>{{ secret[8]|relative_time }}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span class="category-tag {% if secret[7] == 'General' %}general{% elif secret[7] == 'Love' %}love{% elif secret[7] == 'Confession' %}confession{% elif secret[7] == 'Funny' %}funny{% elif secret[7] == 'Sad' %}sad{% elif secret[7] == 'Work' %}work{% endif %}">
+                    {% if secret[7] == 'General' %}🌍
+                    {% elif secret[7] == 'Love' %}💕
+                    {% elif secret[7] == 'Confession' %}🤫
+                    {% elif secret[7] == 'Funny' %}😂
+                    {% elif secret[7] == 'Sad' %}😢
+                    {% elif secret[7] == 'Work' %}💼
+                    {% endif %} {{ secret[7] }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Description -->
+        <div style="margin-bottom: 2rem;">
+            <p style="color: var(--charcoal); font-size: 1.1rem; line-height: 1.8; white-space: pre-wrap;">{{ secret[2] }}</p>
+        </div>
+
+        <!-- Stats -->
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+            <div style="background: rgba(255, 107, 107, 0.15); border: 2px solid var(--coral); border-radius: 12px; padding: 0.875rem 1.25rem; display: flex; align-items: center; gap: 0.75rem;">
+                <span style="font-size: 1.5rem;">❤️</span>
+                <div>
+                    <div style="font-weight: 700; font-size: 1.25rem; color: var(--midnight);">{{ secret[3] }}</div>
+                    <div style="font-size: 0.85rem; color: var(--slate);">Likes</div>
+                </div>
+            </div>
+            <div style="background: rgba(78, 205, 196, 0.15); border: 2px solid var(--ocean); border-radius: 12px; padding: 0.875rem 1.25rem; display: flex; align-items: center; gap: 0.75rem;">
+                <span style="font-size: 1.5rem;">💬</span>
+                <div>
+                    <div style="font-weight: 700; font-size: 1.25rem; color: var(--midnight);">{{ secret[4] }}</div>
+                    <div style="font-size: 0.85rem; color: var(--slate);">Comments</div>
+                </div>
+            </div>
+            <div style="background: rgba(255, 217, 61, 0.15); border: 2px solid var(--gold); border-radius: 12px; padding: 0.875rem 1.25rem; display: flex; align-items: center; gap: 0.75rem;">
+                <span style="font-size: 1.5rem;">🔥</span>
+                <div>
+                    <div style="font-weight: 700; font-size: 1.25rem; color: var(--midnight);">{{ secret[5] }}</div>
+                    <div style="font-size: 0.85rem; color: var(--slate);">Hype</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+            <a href="{{ url_for('like_secret', secret_id=secret[0]) }}" class="btn btn-secondary">
+                ❤️ Like
+            </a>
+            <a href="{{ url_for('hype_secret', secret_id=secret[0]) }}" class="btn" style="background: var(--gold); border-color: var(--gold); color: var(--charcoal);">
+                🔥 Hype
+            </a>
+            <button onclick="toggleReportForm()" class="btn btn-outline">
+                🚩 Report
+            </button>
+        </div>
+
+        <!-- Report Form (Hidden by default) -->
+        <div id="report-form" style="display: none; margin-top: 1.5rem; padding: 1.5rem; background: rgba(255, 107, 107, 0.1); border: 2px solid var(--coral); border-radius: 12px;">
+            <form action="{{ url_for('report_secret', secret_id=secret[0]) }}" method="POST">
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label class="form-label">Why are you reporting this secret?</label>
+                    <input 
+                        type="text" 
+                        name="reason" 
+                        placeholder="Enter your reason (e.g., inappropriate content, spam)"
+                        class="form-input"
+                        required
+                    >
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-secondary">
+                        Submit Report
+                    </button>
+                    <button type="button" onclick="toggleReportForm()" class="btn btn-outline">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Comments Section -->
+    <div class="card" style="border-left-color: var(--ocean);">
+        <h2 style="font-family: 'DM Serif Display', serif; font-size: 1.75rem; color: var(--midnight); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <span>💬</span>
+            <span>Comments</span>
+            <span style="color: var(--slate); font-size: 1.25rem; font-family: 'DM Sans', sans-serif;">({{ comments|length }})</span>
+        </h2>
+
+        <!-- Add Comment Form -->
+        <form action="{{ url_for('add_comment', secret_id=secret[0]) }}" method="POST" style="margin-bottom: 2rem;">
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <input 
+                    type="text" 
+                    name="content" 
+                    placeholder="Share your thoughts..." 
+                    required 
+                    class="form-input"
+                    style="flex: 1; min-width: 250px;"
+                >
+                <button type="submit" class="btn btn-primary" style="flex: 0 0 auto;">
+                    📤 Comment
+                </button>
+            </div>
+        </form>
+
+        <!-- Comments List -->
+        {% if comments %}
+            <div style="display: grid; gap: 1rem;">
+                {% for comment in comments %}
+                    <div style="background: var(--cream); border: 2px solid var(--sand); border-radius: 12px; padding: 1.25rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.75rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span style="font-size: 1.25rem;">👤</span>
+                                <span style="font-weight: 600; color: var(--midnight);">{{ comment[4] if comment[4] else 'Anonymous' }}</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <span style="font-size: 0.85rem; color: var(--slate);" title="{{ comment[4]|format_time }}">
+                                    🕐 {{ comment[3]|relative_time }}
+                                </span>
+                                <button onclick="toggleCommentReport({{ comment[0] }})" style="background: none; border: none; cursor: pointer; font-size: 1.25rem; color: var(--slate); transition: color 0.3s;">
+                                    <span>🚩</span>
+                                </button>
+                            </div>
+                        </div>
+                        <p style="color: var(--charcoal); line-height: 1.6; margin-bottom: 0.5rem;">{{ comment[2] }}</p>
+                        
+                        <!-- Comment Report Form (Hidden by default) -->
+                        <div id="comment-report-{{ comment[0] }}" style="display: none; margin-top: 1rem; padding: 1rem; background: rgba(255, 107, 107, 0.1); border: 2px solid var(--coral); border-radius: 8px;">
+                            <form action="{{ url_for('report_comment', comment_id=comment[0]) }}" method="POST">
+                                <input type="hidden" name="secret_id" value="{{ secret[0] }}">
+                                <div class="form-group" style="margin-bottom: 0.75rem;">
+                                    <input 
+                                        type="text" 
+                                        name="reason" 
+                                        placeholder="Why report this comment?" 
+                                        class="form-input"
+                                        style="font-size: 0.9rem;"
+                                        required
+                                    >
+                                </div>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <button type="submit" class="btn btn-secondary" style="font-size: 0.875rem; padding: 0.625rem 1.25rem;">
+                                        Report
+                                    </button>
+                                    <button type="button" onclick="toggleCommentReport({{ comment[0] }})" class="btn btn-outline" style="font-size: 0.875rem; padding: 0.625rem 1.25rem;">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 3rem 1rem; color: var(--slate);">
+                <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">💭</span>
+                <p style="font-weight: 500;">No comments yet. Be the first to share your thoughts!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function toggleReportForm() {
+        const form = document.getElementById('report-form');
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function toggleCommentReport(commentId) {
+        const form = document.getElementById(`comment-report-${commentId}`);
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+</script>
+{% endblock %}
