@@ -1,89 +1,345 @@
 {% extends "base.html" %}
 
-{% block title %}Login - Secret Platform{% endblock %}
+{% block title %}Login — Wall of Whispers{% endblock %}
 
 {% block content %}
-<div style="max-width: 500px; margin: 3rem auto; animation: fadeInUp 0.6s ease;">
-    <div class="card" style="border-left-color: var(--ocean); text-align: center;">
-        <div style="margin-bottom: 2rem;">
-            <div style="width: 80px; height: 80px; background: var(--midnight); color: var(--cream); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2.5rem;">
-                🔐
-            </div>
-            <h1 class="card-title" style="margin-bottom: 0.5rem;">Welcome Back</h1>
-            <p style="color: var(--slate);">Sign in to access your anonymous identity</p>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg-primary: #fafafa;
+    --bg-white: #ffffff;
+    --bg-light: #f8f9fa;
+    --text-dark: #1a1a1a;
+    --text-medium: #4a5568;
+    --text-light: #718096;
+    --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    --general: #6bcfbc;
+    --love: #ff6b9d;
+    --border-light: #e2e8f0;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    background: #eef0f8;
+    color: var(--text-dark);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .ww-header {
+    background: rgba(255,255,255,.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-light);
+    padding: 11px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: var(--shadow-sm);
+  }
+  .ww-logo {
+    font-family: 'Caveat', cursive;
+    font-size: 24px;
+    font-weight: 700;
+    background: var(--gradient-1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+
+  /* ── Form wrapper ── */
+  .form-wrap {
+    padding: 28px 24px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* ── Card ── */
+  .form-card {
+    background: #fff;
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 28px 24px;
+    box-shadow: var(--shadow-md);
+    animation: fadeUp 0.45s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(20px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* ── Icon ── */
+  .form-icon {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    margin: 0 auto 16px;
+  }
+  .form-title {
+    font-size: 22px;
+    font-weight: 800;
+    text-align: center;
+    color: var(--text-dark);
+    margin-bottom: 6px;
+  }
+  .form-sub {
+    font-size: 14px;
+    color: var(--text-light);
+    text-align: center;
+    margin-bottom: 22px;
+  }
+
+  /* ── Fields ── */
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 6px;
+  }
+  .form-input {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--bg-light);
+    border: 1.5px solid var(--border-light);
+    border-radius: 9px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text-dark);
+    transition: all .18s;
+    outline: none;
+  }
+  .form-input:focus { border-color: #667eea; background: #fff; }
+  .form-input-pw { position: relative; }
+  .form-input-pw .toggle-eye {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    color: var(--text-light);
+    line-height: 1;
+  }
+
+  /* ── Buttons ── */
+  .btn-submit {
+    width: 100%;
+    padding: 13px;
+    background: var(--gradient-1);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 6px;
+    transition: opacity .18s, transform .18s;
+    box-shadow: 0 4px 14px rgba(102,126,234,.35);
+  }
+  .btn-submit:hover { opacity: .9; transform: translateY(-1px); }
+  .btn-submit:active { transform: translateY(0); }
+
+  .btn-outline {
+    width: 100%;
+    padding: 11px;
+    background: #fff;
+    color: #667eea;
+    border: 2px solid #667eea;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+    display: block;
+    text-decoration: none;
+    margin-top: 10px;
+    transition: all .18s;
+  }
+  .btn-outline:hover { background: rgba(102,126,234,.06); }
+
+  /* ── Divider ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-light);
+  }
+  .divider span { font-size: 13px; color: var(--text-light); font-weight: 500; }
+
+  /* ── Back link ── */
+  .back-link {
+    display: block;
+    text-align: center;
+    margin-top: 16px;
+    color: var(--text-light);
+    font-size: 13px;
+    text-decoration: none;
+    transition: color .18s;
+  }
+  .back-link:hover { color: #667eea; }
+
+  /* ── Bottom nav ── */
+  .ww-bottom-nav {
+    background: rgba(255,255,255,.98);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0 8px;
+    box-shadow: 0 -4px 12px rgba(0,0,0,.05);
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    z-index: 10;
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    color: var(--text-light);
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav-item.active { color: #667eea; }
+  .nav-item .ni { font-size: 22px; line-height: 1; }
+
+  /* ── Flash messages ── */
+  .flash { padding: 10px 16px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; font-weight: 600; }
+  .flash.error { background: rgba(245,87,108,.1); color: #f5576c; border: 1.5px solid rgba(245,87,108,.25); }
+  .flash.success { background: rgba(107,207,188,.1); color: #5abda8; border: 1.5px solid rgba(107,207,188,.25); }
+
+  /* bottom nav spacing */
+  .form-page-body { padding-bottom: 80px; }
+</style>
+
+<div class="form-page-body">
+  <!-- Header -->
+  <header class="ww-header">
+    <a href="{{ url_for('home') }}" class="ww-logo">
+      <span>💬</span><span>Wall of Whispers</span>
+    </a>
+  </header>
+
+  <!-- Form -->
+  <div class="form-wrap">
+    <div class="form-card">
+
+      <!-- Icon + title -->
+      <div class="form-icon" style="background: var(--gradient-1);">🔐</div>
+      <div class="form-title">Welcome Back</div>
+      <div class="form-sub">Sign in to your anonymous identity</div>
+
+      <!-- Flash messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- Form -->
+      <form method="POST">
+        <div class="form-group">
+          <label for="identity" class="form-label">Your Identity</label>
+          <input
+            type="text"
+            id="identity"
+            name="identity"
+            required
+            class="form-input"
+            placeholder="Enter your anonymous identity"
+            autocomplete="username"
+          >
         </div>
 
-        <form method="POST" style="text-align: left;">
-            <div class="form-group">
-                <label for="identity" class="form-label">Your Identity</label>
-                <input 
-                    type="text" 
-                    id="identity"
-                    name="identity" 
-                    required 
-                    class="form-input"
-                    placeholder="Enter your anonymous identity"
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="password" class="form-label">Password</label>
-                <div style="position: relative;">
-                    <input 
-                        type="password" 
-                        id="password"
-                        name="password" 
-                        required 
-                        class="form-input"
-                        placeholder="Enter your password"
-                        style="padding-right: 3rem;"
-                    >
-                    <button 
-                        type="button" 
-                        onclick="togglePassword()"
-                        style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.25rem; color: var(--slate);"
-                    >
-                        <span id="password-toggle-icon">👁️</span>
-                    </button>
-                </div>
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
-                🔓 Login
-            </button>
-        </form>
-
-        <div style="margin: 2rem 0; position: relative; text-align: center;">
-            <div style="position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--sand);"></div>
-            <span style="position: relative; background: white; padding: 0 1rem; color: var(--slate); font-size: 0.9rem;">
-                New here?
-            </span>
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <div class="form-input-pw">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              class="form-input"
+              placeholder="Enter your password"
+              style="padding-right: 42px;"
+              autocomplete="current-password"
+            >
+            <button type="button" class="toggle-eye" id="toggle-eye" onclick="togglePassword()">👁️</button>
+          </div>
         </div>
 
-        <a href="{{ url_for('signup') }}" class="btn btn-outline" style="width: 100%; text-align: center;">
-            ✨ Create an anonymous identity
-        </a>
-    </div>
+        <button type="submit" class="btn-submit">🔓 Login</button>
+      </form>
 
-    <div style="text-align: center; margin-top: 2rem;">
-        <a href="{{ url_for('home') }}" style="color: var(--slate); text-decoration: none; font-size: 0.9rem; transition: color 0.3s;">
-            ← Back to Home
-        </a>
+      <!-- Divider + signup link -->
+      <div class="divider"><span>New here?</span></div>
+      <a href="{{ url_for('signup') }}" class="btn-outline">✨ Create an anonymous identity</a>
+
+      <!-- Back -->
+      <a href="{{ url_for('home') }}" class="back-link">← Back to Home</a>
     </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="ww-bottom-nav">
+    <a href="{{ url_for('home') }}" class="nav-item">
+      <span class="ni">🏠</span>Home
+    </a>
+    <a href="{{ url_for('login') }}" class="nav-item active">
+      <span class="ni">🔐</span>Login
+    </a>
+    <a href="{{ url_for('signup') }}" class="nav-item">
+      <span class="ni">✨</span>Sign Up
+    </a>
+  </nav>
 </div>
 
 <script>
-    function togglePassword() {
-        const passwordInput = document.getElementById('password');
-        const toggleIcon = document.getElementById('password-toggle-icon');
-        
-        if (passwordInput.type === 'password') {
-            passwordInput.type = 'text';
-            toggleIcon.textContent = '🙈';
-        } else {
-            passwordInput.type = 'password';
-            toggleIcon.textContent = '👁️';
-        }
+  function togglePassword() {
+    const input = document.getElementById('password');
+    const eye   = document.getElementById('toggle-eye');
+    if (input.type === 'password') {
+      input.type = 'text';
+      eye.textContent = '🙈';
+    } else {
+      input.type = 'password';
+      eye.textContent = '👁️';
     }
+  }
 </script>
 {% endblock %}

@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications · Wall of Whispers{% endblock %}
+
+{% block extra_styles %}
+:root {
+  --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --border-light: #e2e8f0;
+  --bg-light: #f8f9fa;
+  --text-dark: #1a1a1a;
+  --text-medium: #4a5568;
+  --text-light: #718096;
+  --ww-general: #6bcfbc;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+}
+
+.ww-notif-wrap { animation: fadeUp .5s ease; }
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── Page header ── */
+.notif-page-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.notif-page-hdr h1 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.notif-mark-all {
+  font-size: 12px;
+  color: #667eea;
+  font-weight: 700;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: inherit;
+  padding: 0;
+  transition: opacity .18s;
+}
+.notif-mark-all:hover { opacity: .7; }
+
+/* ── Notification list container ── */
+.notif-list {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── Notification item ── */
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border-light);
+  cursor: pointer;
+  transition: background .18s;
+  position: relative;
+  text-decoration: none;
+  color: inherit;
+}
+.notif-item:last-child { border-bottom: none; }
+.notif-item:hover { background: rgba(102,126,234,.04); }
+
+.notif-item.unread { background: rgba(107,207,188,.05); }
+.notif-item.unread::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: var(--ww-general);
+  border-radius: 0 2px 2px 0;
+}
+
+/* ── Notif icon ── */
+.notif-icon {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.ni-like    { background: rgba(255,107,157,.12); }
+.ni-comment { background: rgba(107,207,188,.12); }
+.ni-reply   { background: rgba(255,193,60,.12); }
+.ni-follow  { background: rgba(102,126,234,.12); }
+.ni-default { background: rgba(107,207,188,.12); }
+
+/* ── Notif body ── */
+.notif-body { flex: 1; }
+.notif-msg    { font-size: 13px; color: var(--text-medium); line-height: 1.5; margin-bottom: 3px; }
+.notif-msg strong { color: var(--text-dark); }
+.notif-secret { font-size: 11px; color: var(--text-light); margin-bottom: 3px; display: flex; align-items: center; gap: 4px; }
+.notif-time   { font-size: 11px; color: #bbb; }
+
+.unread-dot {
+  width: 9px; height: 9px;
+  background: var(--ww-general);
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+
+/* ── Empty state ── */
+.notif-empty {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: var(--text-light);
+}
+.notif-empty .big-icon { font-size: 3.5rem; margin-bottom: 12px; opacity: .4; display: block; }
+.notif-empty p { font-size: 14px; line-height: 1.6; }
+{% endblock %}
+
+{% block content %}
+<div class="ww-notif-wrap">
+
+  <div class="notif-page-hdr">
+    <h1>🔔 Notifications</h1>
+    <button class="notif-mark-all">Mark all read</button>
+  </div>
+
+  {% if notifications %}
+  <div class="notif-list">
+    {% for n in notifications %}
+
+      {# Resolve icon class and emoji based on type #}
+      {% if n.type == 'like' %}
+        {% set notif_emoji = '❤️' %}
+        {% set notif_cls   = 'ni-like' %}
+      {% elif n.type == 'comment' %}
+        {% set notif_emoji = '💬' %}
+        {% set notif_cls   = 'ni-comment' %}
+      {% elif n.type == 'reply' %}
+        {% set notif_emoji = '↩️' %}
+        {% set notif_cls   = 'ni-reply' %}
+      {% elif n.type == 'reaction' %}
+        {% set notif_emoji = '😲' %}
+        {% set notif_cls   = 'ni-like' %}
+      {% elif n.type == 'follow' %}
+        {% set notif_emoji = '👥' %}
+        {% set notif_cls   = 'ni-follow' %}
+      {% else %}
+        {% set notif_emoji = '🔔' %}
+        {% set notif_cls   = 'ni-default' %}
+      {% endif %}
+
+      <a class="notif-item {% if not n.read %}unread{% endif %}"
+         href="{{ n.link or '#' }}">
+        <div class="notif-icon {{ notif_cls }}">{{ notif_emoji }}</div>
+        <div class="notif-body">
+          <div class="notif-msg">{{ n.message }}</div>
+          {% if n.secret_title %}
+          <div class="notif-secret">🔐 <span>{{ n.secret_title }}</span></div>
+          {% endif %}
+          <div class="notif-time">
+            {% if not n.read %}<span style="color:var(--ww-general);font-weight:700;">● </span>{% endif %}
+            {{ n.created_at }}
+          </div>
+        </div>
+        {% if not n.read %}
+        <div class="unread-dot"></div>
+        {% endif %}
+      </a>
+
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="notif-list">
+    <div class="notif-empty">
+      <span class="big-icon">🔕</span>
+      <p>No notifications yet.<br>Share a secret and wait for the world to react!</p>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

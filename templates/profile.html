@@ -1,182 +1,700 @@
 {% extends "base.html" %}
 
-{% block title %}Profile - {{ user_identity }} - Secret Platform{% endblock %}
+{% block title %}{{ user_identity }} · Wall of Whispers{% endblock %}
+
+{% block extra_styles %}
+:root {
+  --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --border-light: #e2e8f0;
+  --bg-light: #f8f9fa;
+  --text-dark: #1a1a1a;
+  --text-medium: #4a5568;
+  --text-light: #718096;
+  --ww-love: #ff6b9d;
+  --ww-confession: #a685e2;
+  --ww-funny: #ffab73;
+  --ww-general: #6bcfbc;
+  --ww-work: #4d96ff;
+  --ww-happy: #ffc93c;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,.12);
+}
+
+@media (min-width: 769px) { .profile-logout-btn { display: none !important; } }
+
+/* ── Logout button ── */
+.logout-btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  width: 100%;
+  padding: 11px 16px;
+  margin-top: 4px;
+  border-radius: 12px;
+  font-size: 13px; font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1.5px solid rgba(245, 87, 108, 0.3);
+  background: rgba(245, 87, 108, 0.06);
+  color: #e8394f;
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+.logout-btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(245,87,108,.1), rgba(240,147,251,.08));
+  opacity: 0;
+  transition: opacity .2s;
+}
+.logout-btn:hover {
+  background: rgba(245, 87, 108, 0.12);
+  border-color: rgba(245, 87, 108, 0.55);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(245, 87, 108, 0.18);
+}
+.logout-btn:hover::before { opacity: 1; }
+.logout-btn:active { transform: translateY(0); }
+.logout-icon {
+  font-size: 16px;
+  transition: transform .2s;
+}
+.logout-btn:hover .logout-icon { transform: translateX(2px); }
+
+.ww-profile-wrap { animation: fadeUp .5s ease; }
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── Profile Hero ── */
+.profile-hero {
+  background: var(--gradient-1);
+  padding: 28px 20px 20px;
+  text-align: center;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
+.profile-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 25% 60%, rgba(255,255,255,.12), transparent 55%);
+}
+.profile-av {
+  width: 82px; height: 82px; border-radius: 50%;
+  border: 4px solid rgba(255,255,255,.55);
+  margin: 0 auto 12px; display: block; position: relative;
+  object-fit: cover;
+}
+.profile-name {
+  font-size: 26px; font-weight: 800;
+  margin-bottom: 3px; position: relative;
+}
+.profile-sub { font-size: 13px; opacity: .78; position: relative; }
+.profile-stats {
+  display: flex; justify-content: center; gap: 28px;
+  margin-top: 16px; position: relative;
+}
+.ps-item { text-align: center; cursor: pointer; }
+.ps-num  { font-size: 20px; font-weight: 800; line-height: 1.1; }
+.ps-lbl  { font-size: 11px; opacity: .78; font-weight: 600; }
+
+/* ── Actions bar ── */
+.profile-actions-bar {
+  display: flex; gap: 10px;
+  padding: 13px 0 13px;
+  background: transparent;
+}
+.pa-btn {
+  flex: 1; padding: 10px;
+  border-radius: 10px;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; border: none;
+  font-family: inherit; transition: all .18s;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.pa-primary { background: var(--gradient-1); color: #fff; box-shadow: 0 4px 10px rgba(102,126,234,.3); }
+.pa-primary:hover { opacity: .9; }
+.pa-outline { background: #fff; color: #667eea; border: 2px solid #667eea; }
+.pa-outline:hover { background: rgba(102,126,234,.06); }
+
+/* ── Share button — purple tint matching hero gradient ── */
+.pa-share {
+  background: rgba(102,126,234,.1);
+  color: #667eea;
+  border: 1.5px solid rgba(102,126,234,.35);
+}
+.pa-share:hover {
+  background: rgba(102,126,234,.18);
+  border-color: rgba(102,126,234,.6);
+  box-shadow: 0 4px 12px rgba(102,126,234,.2);
+  transform: translateY(-1px);
+}
+.pa-share:active { transform: translateY(0); }
+
+/* ── Logout button — warm coral/red ── */
+.pa-logout {
+  background: rgba(245,87,108,.08);
+  color: #e8394f;
+  border: 1.5px solid rgba(245,87,108,.32);
+  text-decoration: none;
+}
+.pa-logout:hover {
+  background: rgba(245,87,108,.15);
+  border-color: rgba(245,87,108,.55);
+  box-shadow: 0 4px 12px rgba(245,87,108,.18);
+  transform: translateY(-1px);
+}
+.pa-logout:active { transform: translateY(0); }
+
+/* ── Tab row ── */
+.tabs-row {
+  display: flex; gap: 4px;
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 8px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow: var(--shadow-sm);
+}
+.tabs-row::-webkit-scrollbar { display: none; }
+.tab-pill {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+  color: var(--text-medium);
+  border: 1.5px solid transparent;
+  transition: all .18s;
+  background: transparent;
+  font-family: inherit;
+}
+.tab-pill.active {
+  background: rgba(102,126,234,.1);
+  color: #667eea;
+  border-color: rgba(102,126,234,.3);
+}
+
+/* ── Panels ── */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── Post card ── */
+.post-card {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: all .3s;
+  margin-bottom: 12px;
+  animation: fadeUp .4s ease both;
+}
+.post-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+.post-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 16px 0;
+}
+.post-user { display: flex; align-items: center; gap: 10px; }
+.post-avatar { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border-light); object-fit: cover; }
+.post-username { font-weight: 700; font-size: 14px; display: block; color: var(--text-dark); }
+.post-time     { font-size: 12px; color: var(--text-light); }
+
+.post-content { padding: 10px 16px 12px; }
+.post-title   { font-size: 16px; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; line-height: 1.4; }
+.post-tags    { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.ww-tag {
+  padding: 4px 11px; border-radius: 16px;
+  font-size: 12px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.ww-tag.confession { background: rgba(166,133,226,.15); color: var(--ww-confession); }
+.ww-tag.general    { background: rgba(107,207,188,.15); color: var(--ww-general); }
+.ww-tag.love       { background: rgba(255,107,157,.15); color: var(--ww-love); }
+.ww-tag.funny      { background: rgba(255,171,115,.15); color: #ff8c42; }
+
+.post-stats {
+  padding: 8px 16px;
+  display: flex; justify-content: space-between;
+  font-size: 13px; color: var(--text-light);
+  border-top: 1px solid var(--bg-light);
+}
+
+/* Own post edit/delete controls */
+.own-controls { display: flex; gap: 6px; }
+.oc-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px; font-weight: 700;
+  cursor: pointer; border: 1px solid var(--border-light);
+  background: var(--bg-light); color: var(--text-medium);
+  font-family: inherit; transition: all .18s;
+}
+.oc-btn.del {
+  background: rgba(245,87,108,.08);
+  border-color: rgba(245,87,108,.35);
+  color: #f5576c;
+}
+
+/* ── Post type badge ── */
+.post-type-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 11px; border-radius: 20px;
+  font-size: 12px; font-weight: 700; border: 2px solid; white-space: nowrap;
+}
+.pt-confession { background:rgba(166,133,226,.15); border-color:var(--ww-confession); color:var(--ww-confession); }
+.pt-question   { background:rgba(77,150,255,.12);  border-color:var(--ww-work);       color:var(--ww-work); }
+.pt-rant       { background:rgba(245,87,108,.12);  border-color:#f5576c;              color:#f5576c; }
+.pt-story      { background:rgba(255,201,60,.15);  border-color:var(--ww-happy);      color:#e6a800; }
+.pt-advice     { background:rgba(107,207,188,.12); border-color:var(--ww-general);    color:var(--ww-general); }
+.pt-hot-take   { background:rgba(255,107,157,.12); border-color:var(--ww-love);       color:var(--ww-love); }
+.pt-gratitude  { background:rgba(107,207,188,.12); border-color:var(--ww-general);    color:var(--ww-general); }
+.pt-humor      { background:rgba(255,171,115,.15); border-color:#ff8c42;              color:#ff8c42; }
+.pt-venting    { background:rgba(166,133,226,.1);  border-color:var(--ww-confession); color:var(--ww-confession); }
+.pt-update     { background:rgba(77,150,255,.1);   border-color:var(--ww-work);       color:var(--ww-work); }
+.pt-default    { background:rgba(107,207,188,.12); border-color:var(--ww-general);    color:var(--ww-general); }
+
+/* ── Badges ── */
+.prof-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 8px; border-radius: 8px;
+  font-size: 11px; font-weight: 700; border: 1.5px solid;
+}
+.badge-photo     { background:rgba(107,207,188,.12); border-color:var(--ww-general);    color:var(--ww-general); }
+.badge-video     { background:rgba(77,150,255,.1);   border-color:var(--ww-work);        color:var(--ww-work); }
+.badge-audio     { background:rgba(255,201,60,.18);  border-color:var(--ww-happy);       color:#7a5c00; }
+.badge-nocomment { background:rgba(245,87,108,.1);   border-color:#f5576c;               color:#f5576c; }
+.badge-noreact   { background:rgba(245,87,108,.08);  border-color:#ff8c8c;               color:#c0392b; }
+.badge-sensitive { background:rgba(255,140,0,.1);    border-color:#ff8c00;               color:#7a3800; }
+
+/* ── Bookmark card ── */
+.bookmark-card {
+  display: flex; align-items: center; gap: 12px;
+  background: #fff; border: 1px solid var(--border-light);
+  border-radius: 12px; padding: 12px 16px;
+  box-shadow: var(--shadow-sm); margin-bottom: 10px;
+  transition: box-shadow .2s;
+}
+.bookmark-card:hover { box-shadow: var(--shadow-md); }
+
+/* ── User list ── */
+.user-list-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; background: #fff;
+  border-radius: 12px; border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm); margin-bottom: 8px;
+  transition: box-shadow .2s;
+}
+.user-list-item:hover { box-shadow: var(--shadow-md); }
+.user-list-name { flex: 1; font-weight: 600; color: var(--text-dark); text-decoration: none; }
+.user-list-name:hover { color: #667eea; }
+
+.mini-follow-btn {
+  padding: 5px 13px; border-radius: 20px;
+  font-size: 12px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+  border: 1.5px solid #667eea; transition: all .2s;
+}
+.mf-following     { background: transparent; color: #667eea; }
+.mf-following:hover { border-color: #f5576c; color: #f5576c; }
+.mf-not-following { background: #667eea; color: white; }
+.mf-not-following:hover { background: transparent; color: #667eea; }
+
+/* ── Empty / loading states ── */
+.empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-light); }
+.empty-state .big-icon { font-size: 3rem; margin-bottom: 10px; opacity: .4; display: block; }
+.empty-state p { font-size: 14px; }
+
+.loading-state {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 2.5rem; color: var(--text-light); gap: 12px;
+}
+.ww-spinner {
+  width: 36px; height: 36px;
+  border: 3px solid var(--border-light);
+  border-top-color: #667eea;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+/* ── Copy toast ── */
+.copy-toast {
+  position: fixed; bottom: 28px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #1a1a1a; color: #fff;
+  padding: 9px 20px; border-radius: 24px;
+  font-size: 13px; font-weight: 700;
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s, transform .25s;
+  z-index: 9999; white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0,0,0,.25);
+}
+.copy-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+{% endblock %}
 
 {% block content %}
-<div style="animation: fadeInUp 0.6s ease;">
-    <h2 class="page-title">Profile: {{ user_identity }}</h2>
-    <p class="page-subtitle">Your anonymous secrets and activity</p>
+<div class="ww-profile-wrap">
 
-    <!-- User Info Card -->
-    <div class="card" style="border-left-color: var(--ocean); margin-bottom: 2rem;">
-        <div style="display: flex; align-items: center; gap: 1.5rem;">
-            <div style="width: 80px; height: 80px; background: var(--ocean); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 4px 12px rgba(78, 205, 196, 0.3);">
-                🎭
-            </div>
-            <div>
-                <h2 style="font-family: 'DM Serif Display', serif; font-size: 2rem; color: var(--midnight); margin-bottom: 0.25rem;">
-                    {{ user_identity }}
-                </h2>
-                <p style="color: var(--slate); font-size: 0.95rem;">Anonymous User</p>
-            </div>
-        </div>
+  <!-- Profile Hero -->
+  <div class="profile-hero">
+    <img src="{{ avatar_url(user_identity) }}" class="profile-av" alt="avatar">
+    <div class="profile-name">{{ user_identity }}</div>
+    <div class="profile-sub">@{{ user_identity }} · Wall of Whispers</div>
+    <div class="profile-stats">
+      <div class="ps-item" onclick="switchTab('secrets', document.querySelector('[data-tab=secrets]'))">
+        <div class="ps-num" id="stat-secrets">–</div>
+        <div class="ps-lbl">Whispers</div>
+      </div>
+      <div class="ps-item" onclick="switchTab('followers', document.querySelector('[data-tab=followers]'))">
+        <div class="ps-num" id="stat-followers">–</div>
+        <div class="ps-lbl">Followers</div>
+      </div>
+      <div class="ps-item" onclick="switchTab('following', document.querySelector('[data-tab=following]'))">
+        <div class="ps-num" id="stat-following">–</div>
+        <div class="ps-lbl">Following</div>
+      </div>
     </div>
+  </div>
 
-    <!-- Secrets Section Header -->
-    <div style="margin-bottom: 1.5rem;">
-        <h3 style="font-family: 'DM Serif Display', serif; font-size: 1.75rem; color: var(--midnight);">
-            Your Secrets
-        </h3>
-    </div>
+  <!-- Actions bar -->
+  <div class="profile-actions-bar">
+    <button class="pa-btn pa-share" onclick="shareProfile()">📤 Share Profile</button>
+    <a href="{{ url_for('logout') }}" class="pa-btn pa-logout">🚪 Log Out</a>
+  </div>
 
-    <!-- Secrets Container -->
-    <div id="secrets-container">
-        <!-- Secrets will be loaded here -->
-    </div>
 
-    <!-- Loading Indicator -->
-    <div id="loading" class="loading" style="display: none;">
-        <div class="spinner"></div>
-        <p style="margin-top: 1rem; font-weight: 500;">Loading...</p>
-    </div>
+  <!-- Copy toast -->
+  <div class="copy-toast" id="copy-toast">🔗 Link copied!</div>
 
-    <!-- End Message -->
-    <div id="end" class="card" style="text-align: center; display: none; border-left-color: var(--ocean);">
-        <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">📭</span>
-        <h3 class="card-title" style="margin: 0;">No more secrets</h3>
-        <p style="color: var(--slate); margin-top: 0.5rem;">You've seen all your secrets.</p>
+  <!-- Tab row -->
+  <div class="tabs-row">
+    <button class="tab-pill active" data-tab="secrets"   onclick="switchTab('secrets',this)">📝 My Whispers</button>
+    <button class="tab-pill"        data-tab="bookmarks" onclick="switchTab('bookmarks',this)">🔖 Saved</button>
+    <button class="tab-pill"        data-tab="followers" onclick="switchTab('followers',this)">👥 Followers</button>
+    <button class="tab-pill"        data-tab="following" onclick="switchTab('following',this)">➡️ Following</button>
+  </div>
+
+  <!-- MY SECRETS -->
+  <div id="tab-secrets" class="tab-panel active">
+    <div id="secrets-container"></div>
+    <div id="secrets-loading" style="display:none;" class="loading-state">
+      <div class="ww-spinner"></div><span>Loading your whispers…</span>
     </div>
+    <div id="secrets-end" style="display:none;" class="empty-state">
+      <span class="big-icon">🤫</span>
+      <p id="secrets-end-msg">No whispers yet.<br>
+         <a href="/submit" style="color:#667eea;font-weight:700;">Share your first whisper →</a></p>
+    </div>
+  </div>
+
+  <!-- BOOKMARKS -->
+  <div id="tab-bookmarks" class="tab-panel">
+    <div id="bookmarks-container"></div>
+    <div id="bookmarks-loading" style="display:none;" class="loading-state">
+      <div class="ww-spinner"></div><span>Loading saved whispers…</span>
+    </div>
+    <div id="bookmarks-end" style="display:none;" class="empty-state">
+      <span class="big-icon">🔖</span>
+      <p>No saved whispers yet.</p>
+    </div>
+  </div>
+
+  <!-- FOLLOWERS -->
+  <div id="tab-followers" class="tab-panel">
+    <div id="followers-list"></div>
+  </div>
+
+  <!-- FOLLOWING -->
+  <div id="tab-following" class="tab-panel">
+    <div id="following-list"></div>
+  </div>
+
 </div>
 
 <script>
-    // Timezone conversion utilities
-    function formatTimestamp(utcTimestampStr) {
-        try {
-            const utcDate = new Date(utcTimestampStr.replace(' ', 'T') + 'Z');
-            return utcDate.toLocaleString('en-US', {
-                month: 'short', day: '2-digit', year: 'numeric',
-                hour: '2-digit', minute: '2-digit', hour12: true
-            });
-        } catch (e) { return utcTimestampStr; }
-    }
+const ME = {{ user_identity | tojson }};
 
-    function formatRelativeTime(utcTimestampStr) {
-        try {
-            const utcDate = new Date(utcTimestampStr.replace(' ', 'T') + 'Z');
-            const now = new Date();
-            const diffSeconds = Math.floor((now - utcDate) / 1000);
-            
-            if (diffSeconds < 60) return "just now";
-            else if (diffSeconds < 3600) {
-                const minutes = Math.floor(diffSeconds / 60);
-                return `${minutes} minute${minutes !== 1 ? 's' : ''} ago`;
-            } else if (diffSeconds < 86400) {
-                const hours = Math.floor(diffSeconds / 3600);
-                return `${hours} hour${hours !== 1 ? 's' : ''} ago`;
-            } else if (diffSeconds < 604800) {
-                const days = Math.floor(diffSeconds / 86400);
-                return `${days} day${days !== 1 ? 's' : ''} ago`;
-            } else if (diffSeconds < 2592000) {
-                const weeks = Math.floor(diffSeconds / 604800);
-                return `${weeks} week${weeks !== 1 ? 's' : ''} ago`;
-            } else if (diffSeconds < 31536000) {
-                const months = Math.floor(diffSeconds / 2592000);
-                return `${months} month${months !== 1 ? 's' : ''} ago`;
-            } else {
-                const years = Math.floor(diffSeconds / 31536000);
-                return `${years} year${years !== 1 ? 's' : ''} ago`;
-            }
-        } catch (e) { return utcTimestampStr; }
-    }
+const typeConfig = {
+  'Confession': { emoji:'🤫', cls:'pt-confession' },
+  'Question':   { emoji:'❓', cls:'pt-question' },
+  'Rant':       { emoji:'😤', cls:'pt-rant' },
+  'Story':      { emoji:'📖', cls:'pt-story' },
+  'Advice':     { emoji:'💡', cls:'pt-advice' },
+  'Hot Take':   { emoji:'🔥', cls:'pt-hot-take' },
+  'Gratitude':  { emoji:'🙏', cls:'pt-gratitude' },
+  'Humor':      { emoji:'😂', cls:'pt-humor' },
+  'Venting':    { emoji:'💭', cls:'pt-venting' },
+  'Update':     { emoji:'📢', cls:'pt-update' },
+};
 
-    let page = 1, loading = false, endReached = false;
-    
-    async function loadProfileSecrets() {
-        if (loading || endReached) return;
-        loading = true;
-        document.getElementById("loading").style.display = "block";
-        
-        const res = await fetch(`/profile_data?page=${page}`);
-        const data = await res.json();
-        const container = document.getElementById("secrets-container");
-        
-        if (data.secrets.length === 0) {
-            endReached = true;
-            document.getElementById("end").style.display = "block";
-        } else {
-            data.secrets.forEach(s => {
-                const div = document.createElement("div");
-                div.className = "card";
-                
-                const categoryColors = {
-                    'General': 'general',
-                    'Love': 'love',
-                    'Confession': 'confession',
-                    'Funny': 'funny',
-                    'Sad': 'sad',
-                    'Work': 'work'
-                };
-                
-                const categoryClass = categoryColors[s.category] || 'general';
-                const categoryEmojis = {
-                    'General': '🌍',
-                    'Love': '💕',
-                    'Confession': '🤫',
-                    'Funny': '😂',
-                    'Sad': '😢',
-                    'Work': '💼'
-                };
-                
-                const borderColors = {
-                    'General': '--ocean',
-                    'Love': '--coral',
-                    'Confession': '--midnight',
-                    'Funny': '--gold',
-                    'Sad': '--slate',
-                    'Work': '--ocean'
-                };
-                
-                div.style.borderLeftColor = `var(${borderColors[s.category] || '--ocean'})`;
-                
-                div.innerHTML = `
-                    <a href="/secret/${s.id}" style="text-decoration: none; color: inherit; display: block;">
-                        <h3 class="card-title" style="margin-bottom: 1rem;">
-                            ${s.title}
-                        </h3>
-                        <div class="card-meta">
-                            <span class="category-tag ${categoryClass}">
-                                ${categoryEmojis[s.category] || '🌍'} ${s.category}
-                            </span>
-                            <span style="display: flex; align-items: center; gap: 0.25rem;" title="${formatTimestamp(s.timestamp)}">
-                                <span>🕐</span>
-                                <span>${formatRelativeTime(s.timestamp)}</span>
-                            </span>
-                            <span style="display: flex; align-items: center; gap: 0.25rem;">
-                                <span>❤️</span>
-                                <span>${s.likes}</span>
-                            </span>
-                            <span style="display: flex; align-items: center; gap: 0.25rem;">
-                                <span>💬</span>
-                                <span>${s.comments}</span>
-                            </span>
-                        </div>
-                    </a>
-                `;
-                container.appendChild(div);
-            });
-            page++;
-        }
-        
-        loading = false;
-        document.getElementById("loading").style.display = "none";
+function fallbackAvatar(identity) {
+  return `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(identity)}&backgroundColor=667eea`;
+}
+
+/* ── Build secret card ── */
+function buildSecretCard(s) {
+  const cfg = typeConfig[s.post_type] || { emoji:'🏷️', cls:'pt-default' };
+  const av  = s.avatar_url || fallbackAvatar(s.identity || ME);
+  const badges = [];
+  if (s.media?.photos?.length) badges.push(`<span class="prof-badge badge-photo">🖼️ ${s.media.photos.length}</span>`);
+  if (s.media?.video)          badges.push(`<span class="prof-badge badge-video">🎥</span>`);
+  if (s.media?.audio)          badges.push(`<span class="prof-badge badge-audio">🎵</span>`);
+  if (!s.allow_comments)       badges.push(`<span class="prof-badge badge-nocomment">💬 Off</span>`);
+  if (s.is_sensitive)          badges.push(`<span class="prof-badge badge-sensitive">⚠️</span>`);
+  const badgeRow = badges.length ? `<div style="display:flex;flex-wrap:wrap;gap:5px;padding:0 16px 10px;">${badges.join('')}</div>` : '';
+
+  const div = document.createElement('div');
+  div.className = 'post-card';
+  div.id = `secret-${s.id}`;
+  div.innerHTML = `
+    <div class="post-header">
+      <div class="post-user">
+        <img src="${av}" class="post-avatar" alt="">
+        <div>
+          <span class="post-username">${ME}</span>
+          <span class="post-time">${s.created_at || ''}</span>
+        </div>
+      </div>
+      <div class="own-controls">
+        <button class="oc-btn" onclick="window.location='/secret/${s.slug}'">👁️</button>
+        <button class="oc-btn del" onclick="deleteSecret(${s.id}, this)">🗑️</button>
+      </div>
+    </div>
+    <a href="/secret/${s.slug}" style="text-decoration:none;color:inherit;display:block;">
+      <div class="post-content">
+        <div class="post-title">${s.title}</div>
+        <div class="post-tags">
+          <span class="post-type-badge ${cfg.cls}">${cfg.emoji} ${s.post_type||'Post'}</span>
+        </div>
+      </div>
+      <div class="post-stats">
+        <span>❤️ ${s.like_count||0}</span>
+        <span>💬 ${s.comment_count||0} comments</span>
+      </div>
+    </a>
+    ${badgeRow}`;
+  return div;
+}
+
+/* ── Build bookmark card ── */
+function buildBookmarkCard(b) {
+  const div = document.createElement('div');
+  div.id = `bm-${b.id}`;
+  div.innerHTML = `
+    <div class="bookmark-card">
+      <a href="/secret/${b.slug}" style="flex:1;text-decoration:none;color:inherit;">
+        <div style="font-weight:700;font-size:14px;color:var(--text-dark);margin-bottom:4px;">${b.title}</div>
+        <div style="font-size:12px;color:var(--text-light);">${b.post_type||''} · ${b.created_at||''}</div>
+      </a>
+      <button onclick="removeBookmark(${b.id},this)"
+        style="flex-shrink:0;background:none;border:1.5px solid #f5576c;color:#f5576c;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:13px;transition:all .2s;">🗑</button>
+    </div>`;
+  return div;
+}
+
+/* ── Build user row ── */
+function buildUserRow(u) {
+  const isSelf = (u.identity === ME);
+  const div = document.createElement('div');
+  div.className = 'user-list-item';
+  div.innerHTML = `
+    <img src="${u.avatar_url || fallbackAvatar(u.identity)}" width="40" height="40"
+         style="border-radius:50%;flex-shrink:0;" alt="">
+    <a href="/user/${encodeURIComponent(u.identity)}" class="user-list-name">${u.identity}</a>
+    ${!isSelf ? `
+    <button class="mini-follow-btn ${u.you_follow?'mf-following':'mf-not-following'}"
+            data-identity="${u.identity}" data-following="${u.you_follow?'1':'0'}"
+            onclick="miniFollow(this)">
+      ${u.you_follow ? '✓ Following' : '+ Follow'}
+    </button>` : '<span style="font-size:12px;color:var(--text-light);">You</span>'}`;
+  return div;
+}
+
+/* ── Tab switching ── */
+let followersLoaded = false, followingLoaded = false, bmInitialized = false;
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  const activeBtn = (btn instanceof Element) ? btn : document.querySelector(`[data-tab="${name}"]`);
+  if (activeBtn) activeBtn.classList.add('active');
+  document.getElementById(`tab-${name}`).classList.add('active');
+  if (name === 'bookmarks' && !bmInitialized) { bmInitialized = true; loadBookmarks(); }
+  if (name === 'followers' && !followersLoaded) loadFollowList('followers');
+  if (name === 'following' && !followingLoaded)  loadFollowList('following');
+}
+
+/* ── Secrets (paginated) ── */
+let sPage = 1, sLoading = false, sDone = false, sTotal = 0;
+
+async function loadSecrets() {
+  if (sLoading || sDone) return;
+  sLoading = true;
+  document.getElementById('secrets-loading').style.display = 'flex';
+  try {
+    const res  = await fetch(`/profile_data?page=${sPage}`);
+    const data = await res.json();
+    const box  = document.getElementById('secrets-container');
+    if (!data.secrets || data.secrets.length === 0) {
+      sDone = true;
+      if (sTotal === 0) document.getElementById('secrets-end').style.display = 'block';
+    } else {
+      data.secrets.forEach(s => { box.appendChild(buildSecretCard(s)); sTotal++; });
+      document.getElementById('stat-secrets').textContent = sTotal;
+      sPage++;
     }
-    
-    loadProfileSecrets();
-    
-    window.addEventListener("scroll", () => {
-        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) {
-            loadProfileSecrets();
-        }
-    });
+  } catch(e) { console.error(e); }
+  finally { sLoading = false; document.getElementById('secrets-loading').style.display = 'none'; }
+}
+
+/* ── Bookmarks (paginated) ── */
+let bPage = 1, bLoading = false, bDone = false;
+
+async function loadBookmarks() {
+  if (bLoading || bDone) return;
+  bLoading = true;
+  document.getElementById('bookmarks-loading').style.display = 'flex';
+  try {
+    const res  = await fetch(`/bookmarks_data?page=${bPage}`);
+    const data = await res.json();
+    const box  = document.getElementById('bookmarks-container');
+    if (!data.bookmarks || data.bookmarks.length === 0) {
+      bDone = true;
+      if (bPage === 1) document.getElementById('bookmarks-end').style.display = 'block';
+    } else {
+      data.bookmarks.forEach(b => box.appendChild(buildBookmarkCard(b)));
+      bPage++;
+    }
+  } catch(e) { console.error(e); }
+  finally { bLoading = false; document.getElementById('bookmarks-loading').style.display = 'none'; }
+}
+
+async function removeBookmark(id, btn) {
+  btn.disabled = true; btn.textContent = '…';
+  try {
+    const res  = await fetch(`/bookmark/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+    const data = await res.json();
+    if (data.success && !data.bookmarked) {
+      const card = document.getElementById(`bm-${id}`);
+      card.style.cssText += 'transition:opacity .3s,transform .3s;opacity:0;transform:translateX(20px);';
+      setTimeout(() => {
+        card.remove();
+        if (!document.getElementById('bookmarks-container').children.length)
+          document.getElementById('bookmarks-end').style.display = 'block';
+      }, 320);
+    }
+  } catch(e) { btn.disabled = false; btn.innerHTML = '🗑'; }
+}
+
+async function deleteSecret(id, btn) {
+  if (!confirm('Delete this whisper? This cannot be undone.')) return;
+  btn.disabled = true; btn.textContent = '…';
+  try {
+    const res  = await fetch(`/delete_user_secret/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+    const data = await res.json();
+    if (data.success) {
+      const card = document.getElementById(`secret-${id}`);
+      card.style.cssText += 'transition:opacity .3s,transform .3s;opacity:0;transform:translateX(-20px);';
+      setTimeout(() => {
+        card.remove(); sTotal--;
+        document.getElementById('stat-secrets').textContent = sTotal;
+        if (!document.getElementById('secrets-container').children.length)
+          document.getElementById('secrets-end').style.display = 'block';
+      }, 320);
+    } else { btn.disabled = false; btn.innerHTML = '🗑️'; alert(data.error || 'Failed.'); }
+  } catch(e) { btn.disabled = false; btn.innerHTML = '🗑️'; }
+}
+
+/* ── Follow list ── */
+async function loadFollowList(type) {
+  const box = document.getElementById(`${type}-list`);
+  box.innerHTML = '<div class="loading-state"><div class="ww-spinner"></div><span>Loading…</span></div>';
+  try {
+    const res  = await fetch(`/api/${type}/${encodeURIComponent(ME)}`);
+    const data = await res.json();
+    const items = data[type] || [];
+    if (type === 'followers') { followersLoaded = true; document.getElementById('stat-followers').textContent = data.count; }
+    else                      { followingLoaded = true;  document.getElementById('stat-following').textContent = data.count; }
+    if (!items.length) {
+      box.innerHTML = `<div class="empty-state"><span class="big-icon">${type==='followers'?'👤':'🔭'}</span><p>No ${type} yet.</p></div>`;
+      return;
+    }
+    box.innerHTML = '';
+    items.forEach(u => box.appendChild(buildUserRow(u)));
+  } catch(e) {
+    box.innerHTML = '<div class="empty-state"><p>Failed to load. Please refresh.</p></div>';
+  }
+}
+
+async function miniFollow(btn) {
+  const identity = btn.dataset.identity, was = btn.dataset.following === '1';
+  btn.disabled = true; btn.textContent = '…';
+  try {
+    const res  = await fetch(`/api/follow/${encodeURIComponent(identity)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+    const data = await res.json();
+    if (data.success) {
+      btn.dataset.following = data.following ? '1' : '0';
+      btn.className = `mini-follow-btn ${data.following ? 'mf-following' : 'mf-not-following'}`;
+      btn.textContent = data.following ? '✓ Following' : '+ Follow';
+      document.getElementById('stat-following').textContent = data.following_count;
+      followingLoaded = false;
+    } else btn.textContent = was ? '✓ Following' : '+ Follow';
+  } catch(e) { btn.textContent = was ? '✓ Following' : '+ Follow'; }
+  finally { btn.disabled = false; }
+}
+
+async function loadFollowCounts() {
+  try {
+    const res  = await fetch(`/api/follow-status/${encodeURIComponent(ME)}`);
+    const data = await res.json();
+    document.getElementById('stat-followers').textContent = data.followers_count;
+    document.getElementById('stat-following').textContent = data.following_count;
+  } catch(e) {
+    document.getElementById('stat-followers').textContent = '0';
+    document.getElementById('stat-following').textContent = '0';
+  }
+}
+
+/* ── Infinite scroll ── */
+window.addEventListener('scroll', () => {
+  if (window.innerHeight + window.scrollY < document.body.offsetHeight - 400) return;
+  const active = document.querySelector('.tab-panel.active');
+  if (!active) return;
+  if (active.id === 'tab-secrets')   loadSecrets();
+  if (active.id === 'tab-bookmarks') loadBookmarks();
+});
+
+/* ── Share / copy profile link ── */
+function shareProfile() {
+  const url = `${window.location.origin}/user/${encodeURIComponent(ME)}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(showCopyToast).catch(() => fallbackCopy(url));
+  } else { fallbackCopy(url); }
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showCopyToast(); } catch(e) {}
+  document.body.removeChild(ta);
+}
+function showCopyToast() {
+  const t = document.getElementById('copy-toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ── Init ── */
+loadSecrets();
+loadFollowCounts();
 </script>
 {% endblock %}

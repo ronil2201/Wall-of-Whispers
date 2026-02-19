@@ -1,157 +1,558 @@
 {% extends "base.html" %}
 
-{% block title %}Submit Secret - Secret Platform{% endblock %}
+{% block title %}Share a Whisper · Wall of Whispers{% endblock %}
+
+{% block extra_styles %}
+:root {
+  --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --border-light: #e2e8f0;
+  --bg-light: #f8f9fa;
+  --text-dark: #1a1a1a;
+  --text-medium: #4a5568;
+  --text-light: #718096;
+  --ww-general: #6bcfbc;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  --T: 0.2s cubic-bezier(.4,0,.2,1);
+}
+
+.submit-shell { max-width: 540px; margin: 0 auto; padding-bottom: 3rem; animation: fadeUp .4s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── Step dots ── */
+.step-dots { display:flex; align-items:center; justify-content:center; gap:0; margin-bottom:1.2rem; }
+.sd-dot {
+  width:26px; height:26px; border-radius:50%;
+  border:2px solid var(--border-light); background:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:800; color:#bbb;
+  transition:all var(--T); z-index:1;
+}
+.sd-dot.active { border-color:#667eea; background:#667eea; color:#fff; box-shadow:0 0 0 4px rgba(102,126,234,.15); }
+.sd-dot.done   { border-color:#22c55e; background:#22c55e; color:#fff; }
+.sd-line { flex:1; height:2px; background:var(--border-light); max-width:50px; transition:background .3s; }
+.sd-line.done { background:#22c55e; }
+
+/* ── Step panels ── */
+.step-panel { display:none; animation:stepIn .25s ease; }
+.step-panel.active { display:block; }
+@keyframes stepIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── Card ── */
+.sub-card {
+  background:#fff; border:1px solid var(--border-light);
+  border-radius:12px; padding:.95rem 1.1rem;
+  margin-bottom:.65rem; box-shadow:var(--shadow-sm);
+}
+
+/* ── Field label ── */
+.field-label {
+  font-size:11px; font-weight:800; color:var(--text-medium);
+  text-transform:uppercase; letter-spacing:.06em;
+  margin-bottom:.4rem; display:flex; align-items:center; gap:5px;
+}
+.field-opt { font-weight:400; text-transform:none; letter-spacing:0; font-size:11px; color:var(--text-light); }
+
+/* ── Inputs ── */
+.form-input, .form-textarea {
+  width:100%; padding:8px 11px;
+  background:var(--bg-light); border:1.5px solid var(--border-light);
+  border-radius:8px; font-size:13px; font-family:inherit;
+  color:var(--text-dark); transition:all .15s; outline:none; box-sizing:border-box;
+}
+.form-input:focus, .form-textarea:focus { border-color:#667eea; background:#fff; }
+.form-textarea { resize:vertical; min-height:80px; }
+.char-ct { font-size:11px; color:var(--text-light); text-align:right; margin-top:3px; }
+.char-ct.warn { color:#f5576c; }
+
+/* ── Type pill grid ── */
+.type-pill-grid { display:flex; flex-wrap:wrap; gap:.35rem; }
+.type-pill {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:4px 11px; border:1.5px solid var(--border-light);
+  border-radius:20px; background:#fff;
+  font-size:12px; font-weight:700; color:var(--text-medium);
+  cursor:pointer; font-family:inherit; transition:all var(--T);
+}
+.type-pill:hover { border-color:#667eea; color:#667eea; background:rgba(102,126,234,.06); }
+.type-pill.selected { border-color:#667eea; background:rgba(102,126,234,.1); color:#667eea; box-shadow:0 2px 6px rgba(102,126,234,.2); }
+
+/* ── Media tabs ── */
+.media-tabs { display:flex; gap:.35rem; flex-wrap:wrap; margin-bottom:.75rem; }
+.media-tab {
+  display:flex; align-items:center; gap:.3rem;
+  padding:4px 12px; border-radius:20px;
+  border:1.5px solid var(--border-light); background:#fff;
+  cursor:pointer; font-family:inherit; font-size:12px; font-weight:700; color:var(--text-medium);
+  transition:all var(--T);
+}
+.media-tab:hover { border-color:#667eea; color:#667eea; }
+.media-tab.active { border-color:#667eea; background:#667eea; color:#fff; }
+
+/* ── Drop zone ── */
+.drop-zone {
+  display:none; border:2px dashed var(--border-light); border-radius:10px;
+  background:var(--bg-light); padding:1.25rem 1rem; text-align:center;
+  cursor:pointer; transition:all var(--T); position:relative;
+}
+.drop-zone.active { display:block; }
+.drop-zone:hover, .drop-zone.dragover { border-color:#667eea; background:rgba(102,126,234,.04); }
+.drop-zone input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.dz-icon  { font-size:1.8rem; display:block; margin-bottom:.3rem; }
+.dz-title { font-weight:700; font-size:.85rem; color:var(--text-dark); margin-bottom:2px; }
+.dz-hint  { font-size:.72rem; color:var(--text-light); }
+.dz-badge { display:inline-block; margin-top:.35rem; background:rgba(107,207,188,.15); border-radius:20px; padding:2px 9px; font-size:.7rem; font-weight:600; color:var(--ww-general); }
+
+/* ── Media preview ── */
+.media-preview-grid { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.5rem; }
+.media-thumb { position:relative; width:64px; height:64px; border-radius:8px; overflow:hidden; border:1.5px solid var(--border-light); background:#f0ede9; animation:thumbIn .2s ease; }
+@keyframes thumbIn { from{opacity:0;transform:scale(.85)} to{opacity:1;transform:scale(1)} }
+.media-thumb img, .media-thumb video { width:100%;height:100%;object-fit:cover;display:block; }
+.media-thumb .thumb-del { position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:rgba(220,38,38,.85);color:#fff;border:none;cursor:pointer;font-size:.65rem;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s; }
+.media-thumb:hover .thumb-del { opacity:1; }
+.audio-row { display:flex;align-items:center;gap:.5rem;background:rgba(107,207,188,.1);border-radius:8px;padding:.45rem .7rem;margin-top:.45rem;border:1.5px solid rgba(107,207,188,.3); }
+.audio-row audio { flex:1;height:28px; }
+.audio-del { background:none;border:none;color:#f5576c;font-size:1rem;cursor:pointer; }
+
+/* ── Toggles ── */
+.toggle-row { display:flex;align-items:center;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--bg-light); }
+.toggle-row:last-child { border-bottom:none; }
+.toggle-info { display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--text-dark); }
+.toggle-info span { font-size:11px;color:var(--text-light);font-weight:400; }
+.toggle-sw { position:relative;width:38px;height:22px;flex-shrink:0; }
+.toggle-sw input { opacity:0;width:0;height:0; }
+.toggle-track { position:absolute;inset:0;background:#ddd;border-radius:22px;cursor:pointer;transition:background .25s; }
+.toggle-track:before { content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .25s cubic-bezier(.4,0,.2,1);box-shadow:0 1px 3px rgba(0,0,0,.2); }
+.toggle-sw input:checked + .toggle-track { background:#667eea; }
+.toggle-sw input:checked + .toggle-track:before { transform:translateX(16px); }
+
+/* ── Hashtag tags ── */
+.hashtag-tag { display:inline-flex;align-items:center;gap:.3rem;padding:3px 8px;background:rgba(102,126,234,.1);border:1.5px solid rgba(102,126,234,.25);border-radius:20px;font-weight:700;color:#667eea;font-size:.8rem; }
+.hashtag-tag button { background:none;border:none;color:#f5576c;cursor:pointer;font-size:.85rem;padding:0; }
+
+/* ── Summary ── */
+.sum-row { display:flex;gap:.5rem;align-items:baseline;padding:.4rem 0;border-bottom:1px solid var(--bg-light);font-size:12px; }
+.sum-row:last-child { border-bottom:none; }
+.sum-lbl { font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text-light);min-width:58px;flex-shrink:0; }
+.sum-val { color:var(--text-dark);font-weight:600;flex:1; }
+.summary-chip { display:inline-flex;align-items:center;gap:.2rem;background:rgba(102,126,234,.1);border-radius:5px;padding:2px 7px;font-size:.72rem;font-weight:700;color:#667eea;border:1.5px solid rgba(102,126,234,.2);margin-right:3px; }
+
+/* ── Privacy pill ── */
+.privacy-pill { display:flex;align-items:center;gap:8px;background:rgba(107,207,188,.1);border:1.5px solid var(--ww-general);border-radius:9px;padding:.55rem .9rem;font-size:12px;color:var(--text-medium);margin-bottom:.65rem; }
+
+/* ── Upload progress ── */
+.upload-progress { display:none; margin-top:.5rem; }
+.upload-progress.visible { display:block; }
+.prog-track { height:3px;background:var(--border-light);border-radius:3px;overflow:hidden;margin-bottom:3px; }
+.prog-fill  { height:100%;background:var(--gradient-1);border-radius:3px;transition:width .3s; }
+.prog-label { font-size:.72rem;color:var(--text-light); }
+
+/* ── Nav buttons ── */
+.step-nav { display:flex;gap:.55rem;margin-top:.75rem; }
+.btn-next {
+  flex:1; padding:.7rem 1.1rem;
+  background:var(--gradient-1); color:#fff; border:none;
+  border-radius:9px; font-family:inherit; font-size:.88rem; font-weight:700;
+  cursor:pointer; transition:all var(--T);
+  box-shadow:0 3px 10px rgba(102,126,234,.28);
+  display:flex;align-items:center;justify-content:center;gap:.4rem;
+}
+.btn-next:hover { opacity:.9; transform:translateY(-1px); }
+.btn-next:disabled { opacity:.6;cursor:not-allowed;transform:none; }
+.btn-back {
+  padding:.7rem .95rem; background:transparent; color:var(--text-medium);
+  border:1.5px solid var(--border-light); border-radius:9px;
+  font-family:inherit; font-size:.88rem; font-weight:600; cursor:pointer;
+  transition:all var(--T);
+}
+.btn-back:hover { border-color:var(--text-medium); color:var(--text-dark); }
+
+/* ── Page header ── */
+.submit-header { display:flex;align-items:center;gap:10px;margin-bottom:1rem; }
+.submit-header-icon { width:34px;height:34px;border-radius:9px;background:var(--gradient-1);display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:0 3px 10px rgba(102,126,234,.28);flex-shrink:0; }
+.submit-header h1 { font-size:16px;font-weight:800;color:var(--text-dark);margin:0; }
+.submit-header p  { font-size:11px;color:var(--text-light);margin:0; }
+{% endblock %}
 
 {% block content %}
-<div style="max-width: 800px; margin: 0 auto; animation: fadeInUp 0.6s ease;">
-    <div style="text-align: center; margin-bottom: 3rem;">
-        <div style="width: 80px; height: 80px; background: var(--ocean); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2.5rem;">
-            ✍️
+<div class="submit-shell">
+
+  <!-- Header -->
+  <div class="submit-header">
+    <div class="submit-header-icon">✨</div>
+    <div>
+      <h1>Share a Whisper</h1>
+      <p>Your identity stays anonymous — always.</p>
+    </div>
+  </div>
+
+  <!-- Step dots -->
+  <div class="step-dots">
+    <div class="sd-dot active" id="sd1">1</div>
+    <div class="sd-line" id="sl1"></div>
+    <div class="sd-dot" id="sd2">2</div>
+    <div class="sd-line" id="sl2"></div>
+    <div class="sd-dot" id="sd3">3</div>
+    <div class="sd-line" id="sl3"></div>
+    <div class="sd-dot" id="sd4">4</div>
+  </div>
+
+  <!-- Form -->
+  <form method="POST" action="{{ url_for('submit_secret') }}"
+        enctype="multipart/form-data" id="secret-form">
+
+    <!-- ═══ STEP 1: Content ═══ -->
+    <div class="step-panel active" id="step1">
+
+      <div class="sub-card">
+        <div class="field-label">📝 Title</div>
+        <input type="text" id="title" name="title" required maxlength="200"
+               class="form-input" placeholder="What's your whisper about?">
+        <div class="char-ct" id="title-ct">0 / 200</div>
+      </div>
+
+      <div class="sub-card">
+        <div class="field-label">💬 Your Secret</div>
+        <textarea id="description" name="description" required rows="4" maxlength="2000"
+                  class="form-textarea"
+                  placeholder="Share your thoughts, confession, or story…"></textarea>
+        <div class="char-ct" id="desc-ct">0 / 2000</div>
+      </div>
+
+      <div class="sub-card">
+        <div class="field-label" style="margin-bottom:.5rem;">🏷️ Post Type</div>
+        <div class="type-pill-grid" id="type-selector">
+          <button type="button" class="type-pill" data-type="Confession">🤫 Confession</button>
+          <button type="button" class="type-pill" data-type="Question">❓ Question</button>
+          <button type="button" class="type-pill" data-type="Rant">😤 Rant</button>
+          <button type="button" class="type-pill" data-type="Story">📖 Story</button>
+          <button type="button" class="type-pill" data-type="Advice">💡 Advice</button>
+          <button type="button" class="type-pill" data-type="Hot Take">🔥 Hot Take</button>
+          <button type="button" class="type-pill" data-type="Gratitude">🙏 Gratitude</button>
+          <button type="button" class="type-pill" data-type="Humor">😂 Humor</button>
+          <button type="button" class="type-pill" data-type="Venting">💭 Venting</button>
+          <button type="button" class="type-pill" data-type="Update">📢 Update</button>
         </div>
-        <h1 class="page-title" style="margin-bottom: 0.5rem;">Share Your Secret</h1>
-        <p class="page-subtitle">Express yourself anonymously in a safe space</p>
+        <input type="hidden" name="post_type" id="post-type-input" value="" required>
+        <p id="type-error" style="font-size:.78rem;color:#f5576c;margin-top:.35rem;display:none;">⚠️ Please select a type</p>
+      </div>
+
+      <div class="step-nav">
+        <a href="{{ url_for('home') }}" class="btn-back" style="text-decoration:none;display:flex;align-items:center;justify-content:center;">Cancel</a>
+        <button type="button" class="btn-next" onclick="validateStep1()">Next: Media →</button>
+      </div>
     </div>
 
-    <div class="card" style="border-left-color: var(--ocean);">
-        <form method="POST" action="{{ url_for('submit_secret') }}">
-            <div class="form-group">
-                <label for="title" class="form-label">
-                    Title <span style="color: var(--coral);">*</span>
-                </label>
-                <input 
-                    type="text" 
-                    id="title"
-                    name="title" 
-                    required 
-                    maxlength="200"
-                    class="form-input"
-                    placeholder="Give your secret a compelling title..."
-                >
-                <p style="font-size: 0.85rem; color: var(--slate); margin-top: 0.5rem;">
-                    Make it catchy and intriguing
-                </p>
-            </div>
+    <!-- ═══ STEP 2: Media ═══ -->
+    <div class="step-panel" id="step2">
+      <div class="sub-card">
+        <div class="field-label" style="margin-bottom:.5rem;">📎 Media <span class="field-opt">optional</span></div>
 
-            <div class="form-group">
-                <label for="description" class="form-label">
-                    Your Secret <span style="color: var(--coral);">*</span>
-                </label>
-                <textarea 
-                    id="description"
-                    name="description" 
-                    required 
-                    rows="8"
-                    maxlength="2000"
-                    class="form-textarea"
-                    placeholder="Share your thoughts, confessions, or stories... Be honest, be real."
-                ></textarea>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem; font-size: 0.85rem; color: var(--slate);">
-                    <span>Express yourself freely. Your identity is protected.</span>
-                    <span id="char-count" style="font-weight: 600;">0 / 2000</span>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label for="category" class="form-label">
-                    Category <span style="color: var(--coral);">*</span>
-                </label>
-                <select 
-                    id="category"
-                    name="category" 
-                    required 
-                    class="form-select"
-                >
-                    <option value="" disabled selected>Choose a category...</option>
-                    <option value="General">🌍 General</option>
-                    <option value="Love">💕 Love</option>
-                    <option value="Confession">🤫 Confession</option>
-                    <option value="Funny">😂 Funny</option>
-                    <option value="Sad">😢 Sad</option>
-                    <option value="Work">💼 Work</option>
-                </select>
-            </div>
-
-            <!-- Privacy Notice -->
-            <div style="background: rgba(78, 205, 196, 0.15); border: 2px solid var(--ocean); border-radius: 12px; padding: 1.25rem; margin: 1.5rem 0;">
-                <div style="display: flex; align-items: start; gap: 1rem;">
-                    <span style="font-size: 1.5rem;">🛡️</span>
-                    <div>
-                        <h4 style="font-weight: 600; color: var(--midnight); margin-bottom: 0.5rem;">
-                            Anonymous & Safe
-                        </h4>
-                        <p style="font-size: 0.9rem; color: var(--slate); margin: 0;">
-                            Your identity is completely protected. Share freely and honestly.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-                <button type="submit" class="btn btn-primary" style="flex: 1; min-width: 200px;">
-                    📤 Share Secret
-                </button>
-                <a href="{{ url_for('home') }}" class="btn btn-outline" style="flex: 0 0 auto; min-width: 150px; text-align: center;">
-                    Cancel
-                </a>
-            </div>
-        </form>
-    </div>
-
-    <!-- Guidelines Card -->
-    <div class="card" style="margin-top: 2rem; border-left-color: var(--gold);">
-        <h3 style="font-family: 'DM Serif Display', serif; font-size: 1.25rem; color: var(--midnight); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
-            <span>📖</span>
-            <span>Community Guidelines</span>
-        </h3>
-        <div style="display: grid; gap: 1rem;">
-            <div style="display: flex; align-items: start; gap: 0.75rem;">
-                <span style="font-size: 1.25rem;">✅</span>
-                <span style="color: var(--slate);">Be respectful and considerate of others</span>
-            </div>
-            <div style="display: flex; align-items: start; gap: 0.75rem;">
-                <span style="font-size: 1.25rem;">✅</span>
-                <span style="color: var(--slate);">Share genuine thoughts and experiences</span>
-            </div>
-            <div style="display: flex; align-items: start; gap: 0.75rem;">
-                <span style="font-size: 1.25rem;">❌</span>
-                <span style="color: var(--slate);">No hate speech, harassment, or harmful content</span>
-            </div>
-            <div style="display: flex; align-items: start; gap: 0.75rem;">
-                <span style="font-size: 1.25rem;">❌</span>
-                <span style="color: var(--slate);">No personal information or doxxing</span>
-            </div>
+        <div class="media-tabs">
+          <button type="button" class="media-tab active" onclick="switchMedia('none',this)">✍️ Text</button>
+          <button type="button" class="media-tab" onclick="switchMedia('photos',this)">🖼️ Photos</button>
+          <button type="button" class="media-tab" onclick="switchMedia('video',this)">🎥 Video</button>
+          <button type="button" class="media-tab" onclick="switchMedia('audio',this)">🎵 Audio</button>
         </div>
+
+        <div class="drop-zone" id="dz-photos"
+             ondragover="onDragOver(event,'photos')" ondragleave="onDragLeave(event,'photos')"
+             ondrop="onDrop(event,'photos')">
+          <input type="file" id="photos-input" name="photos" accept="image/jpeg,image/png,image/gif,image/webp"
+                 multiple onchange="processPhotos(this.files)">
+          <span class="dz-icon">🖼️</span>
+          <div class="dz-title">Drop photos or click to browse</div>
+          <div class="dz-hint">JPEG · PNG · GIF · WebP</div>
+          <span class="dz-badge">Up to 10 · 10 MB each</span>
+        </div>
+
+        <div class="drop-zone" id="dz-video"
+             ondragover="onDragOver(event,'video')" ondragleave="onDragLeave(event,'video')"
+             ondrop="onDrop(event,'video')">
+          <input type="file" id="video-input" name="video"
+                 accept="video/mp4,video/webm,video/quicktime,video/x-msvideo"
+                 onchange="processVideo(this.files[0])">
+          <span class="dz-icon">🎥</span>
+          <div class="dz-title">Drop a video or click to browse</div>
+          <div class="dz-hint">MP4 · WebM · MOV · AVI</div>
+          <span class="dz-badge">Max 100 MB</span>
+        </div>
+
+        <div class="drop-zone" id="dz-audio"
+             ondragover="onDragOver(event,'audio')" ondragleave="onDragLeave(event,'audio')"
+             ondrop="onDrop(event,'audio')">
+          <input type="file" id="audio-input" name="audio"
+                 accept="audio/mpeg,audio/mp4,audio/ogg,audio/wav,audio/webm"
+                 onchange="processAudio(this.files[0])">
+          <span class="dz-icon">🎵</span>
+          <div class="dz-title">Drop audio or click to browse</div>
+          <div class="dz-hint">MP3 · AAC · OGG · WAV</div>
+          <span class="dz-badge">Max 50 MB</span>
+        </div>
+
+        <div id="dz-none" style="display:block;text-align:center;padding:.6rem;color:var(--text-light);font-size:.82rem;">
+          ✍️ <strong style="color:var(--text-dark);">Text only</strong> — clean and distraction-free.
+        </div>
+
+        <div class="upload-progress" id="upload-prog">
+          <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+          <div class="prog-label" id="prog-label">Uploading…</div>
+        </div>
+
+        <div id="photo-previews" class="media-preview-grid"></div>
+        <div id="video-preview"></div>
+        <div id="audio-preview"></div>
+
+        <input type="hidden" name="media_type"  id="media-type-h"  value="">
+        <input type="hidden" name="media_count" id="media-count-h" value="0">
+      </div>
+
+      <div class="step-nav">
+        <button type="button" class="btn-back" onclick="goToStep(1)">← Back</button>
+        <button type="button" class="btn-next" onclick="goToStep(3)">Next: Options →</button>
+      </div>
     </div>
+
+    <!-- ═══ STEP 3: Options ═══ -->
+    <div class="step-panel" id="step3">
+
+      <div class="sub-card">
+        <div class="field-label" style="margin-bottom:.4rem;">#️⃣ Hashtags <span class="field-opt">optional · up to 5</span></div>
+        <input type="text" id="hashtags-input" class="form-input"
+               placeholder="Type a hashtag + Enter" maxlength="50">
+        <div id="hashtags-container" style="display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.45rem;min-height:26px;"></div>
+        <input type="hidden" name="hashtags" id="hashtags-hidden" value="">
+      </div>
+
+      <div class="sub-card">
+        <div class="field-label" style="margin-bottom:.25rem;">⚙️ Settings</div>
+        <div class="toggle-row">
+          <div class="toggle-info">💬 Comments <span>let others reply</span></div>
+          <label class="toggle-sw"><input type="checkbox" name="allow_comments" id="allow-comments" checked><span class="toggle-track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">❤️ Reactions <span>emoji responses</span></div>
+          <label class="toggle-sw"><input type="checkbox" name="allow_reactions" id="allow-reactions" checked><span class="toggle-track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">👤 Post Anonymously <span>hide username</span></div>
+          <label class="toggle-sw"><input type="checkbox" name="post_as_anon" id="post-as-anon" checked><span class="toggle-track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">⚠️ Sensitive Content <span>adds a warning</span></div>
+          <label class="toggle-sw"><input type="checkbox" name="is_sensitive" id="is-sensitive"><span class="toggle-track"></span></label>
+        </div>
+      </div>
+
+      <div class="step-nav">
+        <button type="button" class="btn-back" onclick="goToStep(2)">← Back</button>
+        <button type="button" class="btn-next" onclick="buildSummary();goToStep(4);">Review →</button>
+      </div>
+    </div>
+
+    <!-- ═══ STEP 4: Review ═══ -->
+    <div class="step-panel" id="step4">
+      <div class="sub-card">
+        <div class="field-label" style="margin-bottom:.4rem;">👁️ Review</div>
+        <div class="sum-row"><span class="sum-lbl">Title</span><span class="sum-val" id="sum-title">—</span></div>
+        <div class="sum-row"><span class="sum-lbl">Type</span><span class="sum-val" id="sum-type">—</span></div>
+        <div class="sum-row"><span class="sum-lbl">Content</span><span class="sum-val" id="sum-body" style="white-space:pre-wrap;max-height:80px;overflow:auto;">—</span></div>
+        <div class="sum-row"><span class="sum-lbl">Tags</span><span class="sum-val" id="sum-tags">None</span></div>
+        <div class="sum-row" id="sum-media-block" style="display:none;"><span class="sum-lbl">Media</span><span class="sum-val" id="sum-media"></span></div>
+        <div class="sum-row"><span class="sum-lbl">Settings</span><span class="sum-val" id="sum-settings">—</span></div>
+      </div>
+
+      <div class="privacy-pill">
+        <span>🔒</span>
+        <span>Posted anonymously — no one can trace this back to you.</span>
+      </div>
+
+      <div class="step-nav">
+        <button type="button" class="btn-back" onclick="goToStep(3)">← Back</button>
+        <button type="submit" class="btn-next" id="submit-btn">🚀 Share Anonymously</button>
+      </div>
+    </div>
+
+  </form>
 </div>
 
 <script>
-    // Character counter
-    const textarea = document.getElementById('description');
-    const charCount = document.getElementById('char-count');
-    
-    textarea.addEventListener('input', function() {
-        const count = this.value.length;
-        charCount.textContent = `${count} / 2000`;
-        
-        if (count > 1800) {
-            charCount.style.color = 'var(--coral)';
-        } else {
-            charCount.style.color = 'var(--slate)';
-        }
-    });
+function goToStep(n) {
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`step${n}`).classList.add('active');
+  for (let i = 1; i <= 4; i++) {
+    const dot = document.getElementById(`sd${i}`);
+    dot.classList.remove('active','done');
+    if (i < n)  { dot.classList.add('done');  dot.textContent = '✓'; }
+    if (i === n){ dot.classList.add('active'); dot.textContent = i;  }
+    if (i > n)  {                              dot.textContent = i;  }
+    if (i < 4) document.getElementById(`sl${i}`).classList.toggle('done', i < n);
+  }
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
 
-    // Form validation
-    const form = document.querySelector('form');
-    form.addEventListener('submit', function(e) {
-        const title = document.getElementById('title').value.trim();
-        const description = document.getElementById('description').value.trim();
-        const category = document.getElementById('category').value;
+function validateStep1() {
+  const title = document.getElementById('title').value.trim();
+  const desc  = document.getElementById('description').value.trim();
+  const type  = document.getElementById('post-type-input').value;
+  if (!title || !desc) { alert('Please fill in the title and your secret.'); return; }
+  if (!type) {
+    document.getElementById('type-error').style.display = 'block';
+    document.getElementById('type-selector').scrollIntoView({ behavior:'smooth' });
+    return;
+  }
+  document.getElementById('type-error').style.display = 'none';
+  goToStep(2);
+}
 
-        if (!title || !description || !category) {
-            e.preventDefault();
-            alert('Please fill in all required fields!');
-        }
-    });
+document.querySelectorAll('.type-pill').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.type-pill').forEach(b => b.classList.remove('selected'));
+    this.classList.add('selected');
+    document.getElementById('post-type-input').value = this.dataset.type;
+    document.getElementById('type-error').style.display = 'none';
+  });
+});
+
+document.getElementById('title').addEventListener('input', function() {
+  const ct = document.getElementById('title-ct');
+  ct.textContent = `${this.value.length} / 200`;
+  ct.classList.toggle('warn', this.value.length > 180);
+});
+document.getElementById('description').addEventListener('input', function() {
+  const ct = document.getElementById('desc-ct');
+  ct.textContent = `${this.value.length} / 2000`;
+  ct.classList.toggle('warn', this.value.length > 1800);
+});
+
+function switchMedia(type, tab) {
+  document.querySelectorAll('.media-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  ['photos','video','audio'].forEach(t => {
+    const el = document.getElementById(`dz-${t}`);
+    if (el) el.classList.toggle('active', t === type);
+  });
+  const none = document.getElementById('dz-none');
+  if (none) none.style.display = (type === 'none') ? 'block' : 'none';
+  document.getElementById('media-type-h').value = type === 'none' ? '' : type;
+}
+document.getElementById('dz-none').style.display = 'block';
+
+function onDragOver(e, type)  { e.preventDefault(); document.getElementById(`dz-${type}`).classList.add('dragover'); }
+function onDragLeave(e, type) { document.getElementById(`dz-${type}`).classList.remove('dragover'); }
+function onDrop(e, type) {
+  e.preventDefault();
+  document.getElementById(`dz-${type}`).classList.remove('dragover');
+  const files = e.dataTransfer.files;
+  if (type === 'photos') processPhotos(files);
+  else if (type === 'video') processVideo(files[0]);
+  else if (type === 'audio') processAudio(files[0]);
+}
+
+let photoFiles = [];
+function processPhotos(files) {
+  Array.from(files).forEach(file => {
+    if (!file.type.startsWith('image/')) { alert('Only image files allowed'); return; }
+    if (file.size > 10*1024*1024) { alert('Each photo must be under 10 MB'); return; }
+    if (photoFiles.length >= 10) { alert('Max 10 photos'); return; }
+    photoFiles.push(file);
+    const url = URL.createObjectURL(file);
+    const idx = photoFiles.length - 1;
+    const div = document.createElement('div');
+    div.className = 'media-thumb'; div.id = `photo-${idx}`;
+    div.innerHTML = `<img src="${url}" alt=""><button type="button" class="thumb-del" onclick="removePhoto(${idx})">×</button>`;
+    document.getElementById('photo-previews').appendChild(div);
+  });
+  updateCount();
+}
+function removePhoto(idx) { photoFiles.splice(idx,1); const t=document.getElementById(`photo-${idx}`); if(t)t.remove(); updateCount(); }
+
+let videoFile = null;
+function processVideo(file) {
+  if (!file) return;
+  if (!file.type.startsWith('video/')) { alert('Only video files allowed'); return; }
+  if (file.size > 100*1024*1024) { alert('Video must be under 100 MB'); return; }
+  videoFile = file;
+  const url = URL.createObjectURL(file);
+  document.getElementById('video-preview').innerHTML = `<div class="media-thumb" style="width:100%;height:auto;aspect-ratio:16/9;"><video src="${url}" controls style="width:100%;height:100%;object-fit:cover;"></video><button type="button" class="thumb-del" onclick="removeVideo()" style="opacity:1;">×</button></div>`;
+  updateCount();
+}
+function removeVideo() { videoFile=null; document.getElementById('video-preview').innerHTML=''; document.getElementById('video-input').value=''; updateCount(); }
+
+let audioFile = null;
+function processAudio(file) {
+  if (!file) return;
+  if (!file.type.startsWith('audio/')) { alert('Only audio files allowed'); return; }
+  if (file.size > 50*1024*1024) { alert('Audio must be under 50 MB'); return; }
+  audioFile = file;
+  const url = URL.createObjectURL(file);
+  document.getElementById('audio-preview').innerHTML = `<div class="audio-row"><span style="font-size:1.2rem;">🎵</span><audio src="${url}" controls></audio><button type="button" class="audio-del" onclick="removeAudio()">×</button></div>`;
+  updateCount();
+}
+function removeAudio() { audioFile=null; document.getElementById('audio-preview').innerHTML=''; document.getElementById('audio-input').value=''; updateCount(); }
+function updateCount() { document.getElementById('media-count-h').value = photoFiles.length + (videoFile?1:0) + (audioFile?1:0); }
+
+let hashtags = [];
+const htInput = document.getElementById('hashtags-input');
+const htCont  = document.getElementById('hashtags-container');
+const htHide  = document.getElementById('hashtags-hidden');
+function renderHashtags() {
+  htCont.innerHTML = hashtags.length === 0
+    ? '<span style="color:var(--text-light);font-size:.78rem;">No hashtags yet</span>'
+    : hashtags.map((t,i)=>`<div class="hashtag-tag"><span>#${t}</span><button type="button" onclick="removeHashtag(${i})">×</button></div>`).join('');
+  htHide.value = hashtags.join(',');
+}
+function addHashtag(raw) {
+  const tag = raw.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+  if (!tag || tag.length > 30) return;
+  if (hashtags.length >= 5) { alert('Max 5 hashtags'); return; }
+  if (!hashtags.includes(tag)) { hashtags.push(tag); renderHashtags(); }
+  htInput.value = '';
+}
+window.removeHashtag = i => { hashtags.splice(i,1); renderHashtags(); };
+htInput.addEventListener('keydown', e => { if(e.key==='Enter'){e.preventDefault();addHashtag(htInput.value);} });
+htInput.addEventListener('blur', () => { if(htInput.value.trim()) addHashtag(htInput.value); });
+renderHashtags();
+
+function buildSummary() {
+  document.getElementById('sum-title').textContent = document.getElementById('title').value || '—';
+  document.getElementById('sum-body').textContent  = document.getElementById('description').value || '—';
+  document.getElementById('sum-type').textContent  = document.getElementById('post-type-input').value || '—';
+  document.getElementById('sum-tags').textContent  = hashtags.length ? hashtags.map(t=>'#'+t).join(' ') : 'None';
+  const chips = [];
+  if (photoFiles.length) chips.push('🖼️ '+photoFiles.length+' photo'+(photoFiles.length>1?'s':''));
+  if (videoFile) chips.push('🎥 Video');
+  if (audioFile) chips.push('🎵 Audio');
+  const mb = document.getElementById('sum-media-block');
+  if (chips.length) { mb.style.display='flex'; document.getElementById('sum-media').innerHTML=chips.map(c=>`<span class="summary-chip">${c}</span>`).join(''); }
+  else { mb.style.display='none'; }
+  const s=[];
+  s.push(document.getElementById('allow-comments').checked  ? '💬 On' : '💬 Off');
+  s.push(document.getElementById('allow-reactions').checked ? '❤️ On' : '❤️ Off');
+  if (document.getElementById('post-as-anon').checked) s.push('👤 Anon');
+  if (document.getElementById('is-sensitive').checked) s.push('⚠️ Sensitive');
+  document.getElementById('sum-settings').textContent = s.join(' · ');
+}
+
+document.getElementById('secret-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const title = document.getElementById('title').value.trim();
+  const desc  = document.getElementById('description').value.trim();
+  const type  = document.getElementById('post-type-input').value;
+  if (!title || !desc || !type) { alert('Please fill in all required fields.'); return; }
+  const btn = document.getElementById('submit-btn');
+  btn.disabled=true; btn.textContent='⏳ Sharing…';
+  const fd = new FormData(this);
+  fd.delete('photos'); photoFiles.forEach(f=>fd.append('photos',f));
+  if (videoFile) { fd.delete('video'); fd.append('video',videoFile); }
+  if (audioFile) { fd.delete('audio'); fd.append('audio',audioFile); }
+  const fill=document.getElementById('prog-fill'), prog=document.getElementById('upload-prog'), lbl=document.getElementById('prog-label');
+  prog.classList.add('visible');
+  let pct=0;
+  const tick=setInterval(()=>{pct=Math.min(pct+Math.random()*12,90);fill.style.width=pct+'%';lbl.textContent='Uploading… '+Math.round(pct)+'%';},200);
+  fetch(this.action,{method:'POST',body:fd})
+    .then(res=>{clearInterval(tick);fill.style.width='100%';lbl.textContent='Done! ✓';setTimeout(()=>{window.location.href=res.redirected?res.url:'/';},400);})
+    .catch(()=>{clearInterval(tick);btn.disabled=false;btn.textContent='🚀 Share Anonymously';prog.classList.remove('visible');alert('Upload failed. Please try again.');});
+});
 </script>
 {% endblock %}

@@ -1,146 +1,119 @@
+#!/usr/bin/env python3
 """
-Migration Script for Secret Platform
-Adds one-time like/hype functionality to existing database
+Database Migration Script
+Migrates from category+mood schema to post_type schema.
+- Adds post_type column (copied from category if present)
+- Removes mood column references (column stays in DB but is ignored)
+- Backfills reaction columns if missing
 """
-
 import sqlite3
-import sys
+import os
+
 
 def migrate_database(db_path='secrets.db'):
-    """
-    Migrate existing database to support one-time likes/hypes
-    """
-    try:
-        print(f"🔄 Connecting to database: {db_path}")
-        conn = sqlite3.connect(db_path)
-        cursor = conn.cursor()
-        
-        print("\n📋 Starting migration...")
-        
-        # Step 1: Create user_interactions table
-        print("\n1️⃣ Creating user_interactions table...")
-        cursor.execute('''
-            CREATE TABLE IF NOT EXISTS user_interactions (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_identity TEXT NOT NULL,
-                secret_id INTEGER NOT NULL,
-                interaction_type TEXT NOT NULL,
-                timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
-                UNIQUE(user_identity, secret_id, interaction_type),
-                FOREIGN KEY(secret_id) REFERENCES secrets(id) ON DELETE CASCADE
-            );
-        ''')
-        print("   ✅ user_interactions table created")
-        
-        # Step 2: Add posted_by column to comments (if it doesn't exist)
-        print("\n2️⃣ Updating comments table...")
-        try:
-            cursor.execute("SELECT posted_by FROM comments LIMIT 1")
-            print("   ℹ️  posted_by column already exists")
-        except sqlite3.OperationalError:
-            cursor.execute("ALTER TABLE comments ADD COLUMN posted_by TEXT")
-            print("   ✅ posted_by column added to comments")
-        
-        # Step 3: Create indexes for better performance
-        print("\n3️⃣ Creating indexes...")
-        cursor.execute('''
-            CREATE INDEX IF NOT EXISTS idx_user_interactions_lookup 
-            ON user_interactions(user_identity, secret_id, interaction_type)
-        ''')
-        cursor.execute('''
-            CREATE INDEX IF NOT EXISTS idx_user_interactions_secret 
-            ON user_interactions(secret_id)
-        ''')
-        print("   ✅ Indexes created")
-        
-        # Commit changes
-        conn.commit()
-        
-        # Step 4: Verify migration
-        print("\n4️⃣ Verifying migration...")
-        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='user_interactions'")
-        if cursor.fetchone():
-            print("   ✅ user_interactions table verified")
-        else:
-            print("   ❌ Migration failed - table not found")
-            return False
-        
-        # Show statistics
-        print("\n📊 Database Statistics:")
-        cursor.execute("SELECT COUNT(*) FROM secrets")
-        print(f"   Secrets: {cursor.fetchone()[0]}")
-        
-        cursor.execute("SELECT COUNT(*) FROM users")
-        print(f"   Users: {cursor.fetchone()[0]}")
-        
-        cursor.execute("SELECT COUNT(*) FROM comments")
-        print(f"   Comments: {cursor.fetchone()[0]}")
-        
-        cursor.execute("SELECT COUNT(*) FROM user_interactions")
-        print(f"   User Interactions: {cursor.fetchone()[0]}")
-        
-        print("\n✅ Migration completed successfully!")
-        print("\n📝 Next steps:")
-        print("   1. Replace old Python files with updated versions")
-        print("   2. Replace detail.html with detail_updated.html")
-        print("   3. Restart your Flask application")
-        print("   4. Test like/hype functionality")
-        
-        conn.close()
-        return True
-        
-    except Exception as e:
-        print(f"\n❌ Migration failed with error: {e}")
+    if not os.path.exists(db_path):
+        print(f"❌ Database file '{db_path}' not found!")
         return False
 
-def rollback_migration(db_path='secrets.db'):
-    """
-    Rollback migration (use with caution)
-    """
+    print(f"🔧 Migrating database: {db_path}")
+
     try:
-        print(f"⚠️  Rolling back migration for: {db_path}")
         conn = sqlite3.connect(db_path)
         cursor = conn.cursor()
-        
-        # Drop user_interactions table
-        cursor.execute("DROP TABLE IF EXISTS user_interactions")
-        print("✅ user_interactions table dropped")
-        
-        # Note: We can't remove the posted_by column in SQLite easily
-        print("⚠️  Note: posted_by column in comments table cannot be removed in SQLite")
-        print("   It will remain but won't cause issues")
-        
+
+        # Check existing columns
+        cursor.execute("PRAGMA table_info(secrets)")
+        existing_cols = [col[1] for col in cursor.fetchall()]
+        print(f"📋 Existing columns: {existing_cols}")
+
+        # 1. Add post_type column
+        if 'post_type' not in existing_cols:
+            cursor.execute("ALTER TABLE secrets ADD COLUMN post_type TEXT")
+            print("✅ Added column: post_type")
+        else:
+            print("⭕  Column 'post_type' already exists")
+
+        # 2. Backfill post_type from category (for existing rows)
+        if 'category' in existing_cols:
+            cursor.execute("""
+                UPDATE secrets SET post_type = category
+                WHERE post_type IS NULL AND category IS NOT NULL
+            """)
+            updated = cursor.rowcount
+            print(f"✅ Backfilled post_type from category for {updated} rows")
+
+            # Set a default for any remaining NULL post_types
+            cursor.execute("""
+                UPDATE secrets SET post_type = 'Confession'
+                WHERE post_type IS NULL
+            """)
+            if cursor.rowcount:
+                print(f"✅ Set default post_type='Confession' for {cursor.rowcount} rows")
+
+        # 3. Add reaction columns if missing
+        reaction_columns = [
+            ("reactions_love",    "INTEGER DEFAULT 0"),
+            ("reactions_laugh",   "INTEGER DEFAULT 0"),
+            ("reactions_wow",     "INTEGER DEFAULT 0"),
+            ("reactions_sad",     "INTEGER DEFAULT 0"),
+            ("reactions_angry",   "INTEGER DEFAULT 0"),
+            ("reactions_support", "INTEGER DEFAULT 0"),
+        ]
+        for col_name, col_type in reaction_columns:
+            if col_name not in existing_cols:
+                cursor.execute(f"ALTER TABLE secrets ADD COLUMN {col_name} {col_type}")
+                print(f"✅ Added column: {col_name}")
+            else:
+                print(f"⭕  Column '{col_name}' already exists")
+
+        # 4. Add hashtags column if missing
+        if 'hashtags' not in existing_cols:
+            cursor.execute("ALTER TABLE secrets ADD COLUMN hashtags TEXT")
+            print("✅ Added column: hashtags")
+
+        # 5. Add unique_slug column if missing
+        if 'unique_slug' not in existing_cols:
+            cursor.execute("ALTER TABLE secrets ADD COLUMN unique_slug TEXT")
+            print("✅ Added column: unique_slug")
+            # Backfill slugs
+            import uuid
+            cursor.execute("SELECT id FROM secrets WHERE unique_slug IS NULL")
+            for row in cursor.fetchall():
+                cursor.execute("UPDATE secrets SET unique_slug = ? WHERE id = ?",
+                               (str(uuid.uuid4())[:8], row[0]))
+            print("✅ Backfilled unique_slug for existing rows")
+
+        # 6. Create hashtags table
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS hashtags (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                tag TEXT NOT NULL,
+                secret_id INTEGER NOT NULL,
+                UNIQUE(tag, secret_id),
+                FOREIGN KEY(secret_id) REFERENCES secrets(id) ON DELETE CASCADE
+            )
+        ''')
+        print("✅ hashtags table ready")
+
         conn.commit()
         conn.close()
-        
-        print("✅ Rollback completed")
+
+        print("\n🎉 Migration completed successfully!")
         return True
-        
+
     except Exception as e:
-        print(f"❌ Rollback failed: {e}")
+        print(f"\n❌ Migration failed: {e}")
         return False
+
 
 if __name__ == "__main__":
-    import os
-    
-    # Check if database exists
-    db_file = 'secrets.db'
-    if not os.path.exists(db_file):
-        print(f"❌ Database file '{db_file}' not found!")
-        print("ℹ️  Make sure you're running this script from the same directory as your database.")
-        sys.exit(1)
-    
     print("=" * 60)
-    print("SECRET PLATFORM - DATABASE MIGRATION")
+    print("DATABASE MIGRATION: category+mood → post_type")
     print("=" * 60)
-    print("\nThis script will add one-time like/hype functionality.")
-    print("\n⚠️  IMPORTANT: Backup your database before proceeding!")
-    
-    choice = input("\nProceed with migration? (yes/no): ").strip().lower()
-    
-    if choice == 'yes':
-        success = migrate_database(db_file)
-        sys.exit(0 if success else 1)
-    else:
-        print("\n❌ Migration cancelled")
-        sys.exit(0)
+    print()
+    db_path = input("Enter database path (press Enter for 'secrets.db'): ").strip()
+    if not db_path:
+        db_path = 'secrets.db'
+    migrate_database(db_path)
+    print()
+    print("=" * 60)

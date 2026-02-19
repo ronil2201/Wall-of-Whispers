@@ -1,205 +1,843 @@
 {% extends "base.html" %}
 
-{% block title %}{{ secret[1] }} - Secret Platform{% endblock %}
+{% block title %}Secret{% endblock %}
 
 {% block content %}
-<div style="max-width: 900px; margin: 0 auto; animation: fadeInUp 0.6s ease;">
-    <!-- Back Button -->
-    <div style="margin-bottom: 2rem;">
-        <a href="{{ url_for('home') }}" style="color: var(--slate); text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500; transition: color 0.3s;">
-            <span>←</span>
-            <span>Back to Secrets</span>
-        </a>
-    </div>
+<div class="detail-wrap">
 
-    <!-- Secret Content Card -->
-    <div class="card" style="border-left-color: var(--midnight);">
-        <h1 style="font-family: 'DM Serif Display', serif; font-size: clamp(1.75rem, 4vw, 2.5rem); color: var(--midnight); margin-bottom: 1.5rem;">
-            {{ secret[1] }}
-        </h1>
-        
-        <!-- Meta Information -->
-        <div style="display: flex; flex-wrap: wrap; gap: 1rem; padding-bottom: 1.5rem; border-bottom: 2px solid var(--sand); margin-bottom: 1.5rem;">
-            <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--slate);">
-                <span style="font-size: 1.25rem;">👤</span>
-                <span style="font-weight: 600;">{{ secret[6] }}</span>
-            </div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--slate);" title="{{ secret[8]|format_time }}">
-                <span style="font-size: 1.25rem;">🕐</span>
-                <span>{{ secret[8]|relative_time }}</span>
-            </div>
-            <div style="display: flex; align-items: center; gap: 0.5rem;">
-                <span class="category-tag {% if secret[7] == 'General' %}general{% elif secret[7] == 'Love' %}love{% elif secret[7] == 'Confession' %}confession{% elif secret[7] == 'Funny' %}funny{% elif secret[7] == 'Sad' %}sad{% elif secret[7] == 'Work' %}work{% endif %}">
-                    {% if secret[7] == 'General' %}🌍
-                    {% elif secret[7] == 'Love' %}💕
-                    {% elif secret[7] == 'Confession' %}🤫
-                    {% elif secret[7] == 'Funny' %}😂
-                    {% elif secret[7] == 'Sad' %}😢
-                    {% elif secret[7] == 'Work' %}💼
-                    {% endif %} {{ secret[7] }}
+    <!-- Back -->
+    <a href="{{ url_for('home') }}" class="detail-back">← Back to Feed</a>
+
+    <!-- ── MAIN CARD ─────────────────────────────────── -->
+    <article class="secret-card">
+
+        <!-- Header: meta strip -->
+        <div class="detail-hero-inner">
+            <div class="detail-meta">
+                {% set pt = (secret.Post_type) or 'Post' %}
+                <span class="tag {% if pt == 'Confession' %}confession{% elif pt == 'Rant' %}funny{% elif pt == 'Story' %}happy{% elif pt == 'Hot Take' %}funny{% elif pt == 'Humor' %}funny{% elif pt == 'Love' %}love{% elif pt == 'Work' %}work{% else %}general{% endif %}">
+                    {% if pt == 'Confession' %}🤫{% elif pt == 'Question' %}❓{% elif pt == 'Rant' %}😤{% elif pt == 'Story' %}📖{% elif pt == 'Advice' %}💡{% elif pt == 'Hot Take' %}🔥{% elif pt == 'Gratitude' %}🙏{% elif pt == 'Humor' %}😂{% elif pt == 'Venting' %}💭{% elif pt == 'Update' %}📢{% else %}🏷️{% endif %} {{ pt }}
                 </span>
+                <span class="detail-meta-item">🕐 {{ secret[16]|default('')|relative_time }}</span>
+                <a href="/user/{{ secret[6] }}" class="detail-meta-item detail-meta-user">
+                    <img src="{{ avatar_url(secret[6]) }}" width="16" height="16" style="border-radius:50%;vertical-align:middle;" alt=""> {{ secret[6] }}
+                </a>
+                <span class="detail-meta-item">💬 {{ secret[5] }} comment{{ 's' if secret[5] != 1 }}</span>
             </div>
+            <h1 class="detail-title">{{ secret[2] }}</h1>
+            {% if secret[8] %}
+            <div class="tags-row">
+                {% for tag in secret[8].split(',') %}{% if tag.strip() %}
+                <a href="/?hashtag={{ tag.strip() }}" class="tag-chip">#{{ tag.strip() }}</a>
+                {% endif %}{% endfor %}
+            </div>
+            {% endif %}
         </div>
+        <hr class="ww-divider">
 
-        <!-- Description -->
-        <div style="margin-bottom: 2rem;">
-            <p style="color: var(--charcoal); font-size: 1.1rem; line-height: 1.8; white-space: pre-wrap;">{{ secret[2] }}</p>
-        </div>
-
-        <!-- Stats -->
-        <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
-            <div style="background: rgba(255, 107, 107, 0.15); border: 2px solid var(--coral); border-radius: 12px; padding: 0.875rem 1.25rem; display: flex; align-items: center; gap: 0.75rem;">
-                <span style="font-size: 1.5rem;">❤️</span>
-                <div>
-                    <div style="font-weight: 700; font-size: 1.25rem; color: var(--midnight);">{{ secret[3] }}</div>
-                    <div style="font-size: 0.85rem; color: var(--slate);">Likes</div>
-                </div>
+        <!-- ── SENSITIVE CONTENT WARNING ──────────────────── -->
+        {# Column order: 0=id,1=slug,2=title,3=desc,4=likes,5=comments,6=posted_by,
+           7=post_type,8=hashtags,9=hype,10-15=reactions_*,16=timestamp,
+           17=is_sensitive,18=media_json,19=allow_reactions,20=allow_comments #}
+        {% set is_sens = (secret[17] if secret|length > 17 else 0) | int %}
+        {% if is_sens %}
+        <div id="sensitive-warning" style="background:rgba(255,140,0,0.1);border:2px solid #ff8c00;border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+            <span style="font-size:2rem;flex-shrink:0;">⚠️</span>
+            <div style="flex:1;min-width:180px;">
+                <div style="font-weight:700;color:#7a3800;margin-bottom:0.25rem;">Sensitive Content</div>
+                <div style="font-size:0.88rem;color:#9a5000;">This post has been marked as potentially sensitive.</div>
             </div>
-            <div style="background: rgba(78, 205, 196, 0.15); border: 2px solid var(--ocean); border-radius: 12px; padding: 0.875rem 1.25rem; display: flex; align-items: center; gap: 0.75rem;">
-                <span style="font-size: 1.5rem;">💬</span>
-                <div>
-                    <div style="font-weight: 700; font-size: 1.25rem; color: var(--midnight);">{{ secret[4] }}</div>
-                    <div style="font-size: 0.85rem; color: var(--slate);">Comments</div>
-                </div>
-            </div>
-            <div style="background: rgba(255, 217, 61, 0.15); border: 2px solid var(--gold); border-radius: 12px; padding: 0.875rem 1.25rem; display: flex; align-items: center; gap: 0.75rem;">
-                <span style="font-size: 1.5rem;">🔥</span>
-                <div>
-                    <div style="font-weight: 700; font-size: 1.25rem; color: var(--midnight);">{{ secret[5] }}</div>
-                    <div style="font-size: 0.85rem; color: var(--slate);">Hype</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Action Buttons -->
-        <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
-            <a href="{{ url_for('like_secret', secret_id=secret[0]) }}" class="btn btn-secondary">
-                ❤️ Like
-            </a>
-            <a href="{{ url_for('hype_secret', secret_id=secret[0]) }}" class="btn" style="background: var(--gold); border-color: var(--gold); color: var(--charcoal);">
-                🔥 Hype
-            </a>
-            <button onclick="toggleReportForm()" class="btn btn-outline">
-                🚩 Report
+            <button id="reveal-btn"
+                    style="background:#ff8c00;color:#fff;border:none;border-radius:20px;padding:0.45rem 1.2rem;font-weight:700;cursor:pointer;flex-shrink:0;font-size:0.85rem;font-family:'DM Sans',sans-serif;">
+                Show Anyway
             </button>
         </div>
+        {% endif %}
 
-        <!-- Report Form (Hidden by default) -->
-        <div id="report-form" style="display: none; margin-top: 1.5rem; padding: 1.5rem; background: rgba(255, 107, 107, 0.1); border: 2px solid var(--coral); border-radius: 12px;">
-            <form action="{{ url_for('report_secret', secret_id=secret[0]) }}" method="POST">
-                <div class="form-group" style="margin-bottom: 1rem;">
-                    <label class="form-label">Why are you reporting this secret?</label>
-                    <input 
-                        type="text" 
-                        name="reason" 
-                        placeholder="Enter your reason (e.g., inappropriate content, spam)"
-                        class="form-input"
-                        required
-                    >
-                </div>
-                <div style="display: flex; gap: 1rem;">
-                    <button type="submit" class="btn btn-secondary">
-                        Submit Report
-                    </button>
-                    <button type="button" onclick="toggleReportForm()" class="btn btn-outline">
-                        Cancel
-                    </button>
-                </div>
-            </form>
+        <!-- Body + Reactions wrapper -->
+        <div class="secret-body-wrap">
+        <!-- Body -->
+        <div class="secret-body" id="sensitive-body"
+             style="{% if is_sens %}filter:blur(7px);user-select:none;transition:filter 0.3s;{% endif %}">{{ secret[3] }}</div>
+
+        <!-- ── MEDIA PLAYER ───────────────────────────────── -->
+        {# media_json is at index 18 — raw JSON string e.g. '{"photos":[...],"video":null,"audio":null}' #}
+        {% set media_raw = secret[18] if secret|length > 18 else '' %}
+        {% if media_raw and media_raw not in ('', 'null', '{}') %}
+        <div id="media-section" class="media-section"
+             style="{% if is_sens %}filter:blur(7px);pointer-events:none;user-select:none;transition:filter 0.3s;{% endif %}">
+            <script>
+            (function(){
+                try {
+                    // media_raw is a Python string → tojson makes it a JS string literal → JSON.parse turns it into an object
+                    const m = JSON.parse({{ media_raw | tojson }});
+                    if (!m || (!m.photos?.length && !m.video && !m.audio)) {
+                        document.getElementById('media-section').remove(); return;
+                    }
+                    const sec = document.getElementById('media-section');
+                    let html = '';
+
+                    // ── Photos: plain <img>, no <a>, no enlarge, no new tab ──
+                    if (m.photos && m.photos.length > 0) {
+                        html += `<div class="media-label">🖼️ Photos (${m.photos.length})</div>`;
+                        html += '<div class="media-photo-grid">';
+                        m.photos.forEach((url, i) => {
+                            html += `<div class="media-photo-item">
+                                        <img src="${url}" alt="Photo ${i+1}" loading="lazy"
+                                             draggable="false"
+                                             style="pointer-events:none;user-select:none;"
+                                             onerror="this.closest('.media-photo-item').style.display='none'">
+                                     </div>`;
+                        });
+                        html += '</div>';
+                    }
+
+                    // ── Video ──
+                    if (m.video) {
+                        html += '<div class="media-label">🎥 Video</div>';
+                        html += `<video controls class="media-video" preload="metadata" controlslist="nodownload">
+                                    <source src="${m.video}">
+                                 </video>`;
+                    }
+
+                    // ── Audio ──
+                    if (m.audio) {
+                        html += '<div class="media-label">🎵 Audio</div>';
+                        html += `<div class="media-audio-row">
+                                    <span style="font-size:2rem;flex-shrink:0;">🎵</span>
+                                    <audio controls class="media-audio" controlslist="nodownload">
+                                        <source src="${m.audio}">
+                                    </audio>
+                                 </div>`;
+                    }
+
+                    sec.innerHTML = html;
+                } catch(e) {
+                    console.warn('Media render error:', e);
+                    const s = document.getElementById('media-section');
+                    if (s) s.remove();
+                }
+            })();
+            </script>
         </div>
-    </div>
+        {% endif %}
 
-    <!-- Comments Section -->
-    <div class="card" style="border-left-color: var(--ocean);">
-        <h2 style="font-family: 'DM Serif Display', serif; font-size: 1.75rem; color: var(--midnight); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
-            <span>💬</span>
-            <span>Comments</span>
-            <span style="color: var(--slate); font-size: 1.25rem; font-family: 'DM Sans', sans-serif;">({{ comments|length }})</span>
-        </h2>
+        {% if is_sens %}
+        <script>
+        // "Show Anyway" reveals BOTH body text AND media section together
+        document.addEventListener('DOMContentLoaded', function () {
+            var btn = document.getElementById('reveal-btn');
+            if (!btn) return;
+            btn.addEventListener('click', function () {
+                var warning = document.getElementById('sensitive-warning');
+                var body    = document.getElementById('sensitive-body');
+                var media   = document.getElementById('media-section');
+                if (warning) warning.style.display  = 'none';
+                if (body)  { body.style.filter  = 'none'; body.style.userSelect  = 'auto'; }
+                if (media) { media.style.filter = 'none'; media.style.pointerEvents = 'auto'; media.style.userSelect = 'auto'; }
+            });
+        });
+        </script>
+        {% endif %}
 
-        <!-- Add Comment Form -->
-        <form action="{{ url_for('add_comment', secret_id=secret[0]) }}" method="POST" style="margin-bottom: 2rem;">
-            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-                <input 
-                    type="text" 
-                    name="content" 
-                    placeholder="Share your thoughts..." 
-                    required 
-                    class="form-input"
-                    style="flex: 1; min-width: 250px;"
-                >
-                <button type="submit" class="btn btn-primary" style="flex: 0 0 auto;">
-                    📤 Comment
+        <!-- ── REACTIONS ──────────────────────────────── -->
+        {% set allow_rxn = secret[19] if secret|length > 19 else 1 %}
+        {% if allow_rxn or allow_rxn == None %}
+        <div class="reactions-wrap">
+            <span class="reactions-label">React</span>
+            <div class="reactions-row" id="reactions-grid">
+                {% set fixed = [('love','❤️'), ('laugh','😂'), ('wow','😮'), ('sad','😢'), ('angry','😠'), ('support','🤗')] %}
+                {% for key, emoji in fixed %}
+                {% if key == 'love' or reaction_counts.get(key, 0) > 0 %}
+                <button class="rxn-btn" data-reaction="{{ key }}" onclick="toggleReaction('{{ key }}')" title="{{ key|capitalize }}">
+                    <span class="rxn-emoji">{{ emoji }}</span>
+                    <span class="rxn-count" id="count-{{ key }}">{{ reaction_counts.get(key, 0) }}</span>
+                    <div class="rxn-ripple"></div>
+                </button>
+                {% endif %}
+                {% endfor %}
+
+                <!-- Custom emoji slot -->
+                <div id="custom-reactions-slot" style="display:contents"></div>
+
+                <!-- + button -->
+                <button class="rxn-btn rxn-add" id="add-reaction-btn" onclick="toggleEmojiPicker(event)" title="Add reaction">
+                    <span style="font-size:1rem;line-height:1;color:var(--slate);">＋</span>
                 </button>
             </div>
-        </form>
 
-        <!-- Comments List -->
-        {% if comments %}
-            <div style="display: grid; gap: 1rem;">
-                {% for comment in comments %}
-                    <div style="background: var(--cream); border: 2px solid var(--sand); border-radius: 12px; padding: 1.25rem;">
-                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.75rem;">
-                            <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                <span style="font-size: 1.25rem;">👤</span>
-                                <span style="font-weight: 600; color: var(--midnight);">{{ comment[4] if comment[4] else 'Anonymous' }}</span>
-                            </div>
-                            <div style="display: flex; align-items: center; gap: 1rem;">
-                                <span style="font-size: 0.85rem; color: var(--slate);" title="{{ comment[4]|format_time }}">
-                                    🕐 {{ comment[3]|relative_time }}
-                                </span>
-                                <button onclick="toggleCommentReport({{ comment[0] }})" style="background: none; border: none; cursor: pointer; font-size: 1.25rem; color: var(--slate); transition: color 0.3s;">
-                                    <span>🚩</span>
-                                </button>
-                            </div>
-                        </div>
-                        <p style="color: var(--charcoal); line-height: 1.6; margin-bottom: 0.5rem;">{{ comment[2] }}</p>
-                        
-                        <!-- Comment Report Form (Hidden by default) -->
-                        <div id="comment-report-{{ comment[0] }}" style="display: none; margin-top: 1rem; padding: 1rem; background: rgba(255, 107, 107, 0.1); border: 2px solid var(--coral); border-radius: 8px;">
-                            <form action="{{ url_for('report_comment', comment_id=comment[0]) }}" method="POST">
-                                <input type="hidden" name="secret_id" value="{{ secret[0] }}">
-                                <div class="form-group" style="margin-bottom: 0.75rem;">
-                                    <input 
-                                        type="text" 
-                                        name="reason" 
-                                        placeholder="Why report this comment?" 
-                                        class="form-input"
-                                        style="font-size: 0.9rem;"
-                                        required
-                                    >
-                                </div>
-                                <div style="display: flex; gap: 0.5rem;">
-                                    <button type="submit" class="btn btn-secondary" style="font-size: 0.875rem; padding: 0.625rem 1.25rem;">
-                                        Report
-                                    </button>
-                                    <button type="button" onclick="toggleCommentReport({{ comment[0] }})" class="btn btn-outline" style="font-size: 0.875rem; padding: 0.625rem 1.25rem;">
-                                        Cancel
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
+            <!-- Emoji picker -->
+            <div id="emoji-picker" class="epicker" style="display:none" onclick="event.stopPropagation()">
+                <div class="epicker-top">
+                    <input id="emoji-search" class="esearch" type="text" placeholder="Search…" oninput="filterEmojis(this.value)" autocomplete="off">
+                    <div class="ecats" id="emoji-cats">
+                        <button class="ecat active" onclick="showCat('all',this)">All</button>
+                        <button class="ecat" onclick="showCat('smileys',this)">😊</button>
+                        <button class="ecat" onclick="showCat('love',this)">❤️</button>
+                        <button class="ecat" onclick="showCat('hands',this)">👍</button>
+                        <button class="ecat" onclick="showCat('nature',this)">🌸</button>
+                        <button class="ecat" onclick="showCat('food',this)">🍕</button>
+                        <button class="ecat" onclick="showCat('activity',this)">⚽</button>
+                        <button class="ecat" onclick="showCat('symbols',this)">🔥</button>
                     </div>
-                {% endfor %}
+                </div>
+                <div class="egrid" id="emoji-grid"></div>
             </div>
+        </div>
         {% else %}
-            <div style="text-align: center; padding: 3rem 1rem; color: var(--slate);">
-                <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">💭</span>
-                <p style="font-weight: 500;">No comments yet. Be the first to share your thoughts!</p>
-            </div>
+        <div style="padding:0.875rem 0;border-top:1.5px solid var(--sand);border-bottom:1.5px solid var(--sand);margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem;color:var(--slate);font-size:0.88rem;">
+            <span style="opacity:0.5;">❤️</span>
+            <span>The author has disabled reactions on this post.</span>
+        </div>
         {% endif %}
-    </div>
+
+        </div><!-- /secret-body-wrap -->
+        <!-- ── ACTION BAR ─────────────────────────────── -->
+        <div class="detail-actions">
+            <button onclick="shareSecret()" class="detail-act-btn act-share">🔗 Share</button>
+            <button id="bookmark-btn" onclick="toggleBookmark()" class="detail-act-btn act-save">🔖 Save</button>
+            <button onclick="toggleReportForm()" class="detail-act-btn act-report">🚩 Report</button>
+        </div>
+
+        <!-- Share panel -->
+        <div id="share-panel" class="panel panel-share" style="display:none">
+            <p class="panel-label">Share this secret</p>
+            <div class="panel-row">
+                <input id="share-link-input" type="text" readonly class="panel-input" value="">
+                <button onclick="copyShareLink(event)" class="panel-copy-btn">Copy</button>
+            </div>
+        </div>
+
+        <!-- Report panel -->
+        <div id="report-form" class="panel panel-report" style="display:none">
+            <form id="secret-report-form" class="panel-row">
+                <input type="text" name="reason" id="secret-report-reason" placeholder="Reason for reporting…" class="panel-input" required>
+                <button type="submit" class="panel-report-btn">Submit</button>
+                <button type="button" onclick="toggleReportForm()" class="panel-cancel-btn">✕</button>
+            </form>
+        </div>
+
+        <!-- Toast -->
+        <div id="bookmark-toast" class="bm-toast" style="display:none">
+            <span id="bm-toast-icon">🔖</span>
+            <span id="bm-toast-msg">Saved!</span>
+        </div>
+    </article>
+
+    <!-- ── COMMENTS ─────────────────────────────────── -->
+    <section class="comment-area">
+        <div class="comment-section-title">
+            💬 Comments <span class="cmt-count">{{ comments|length }}</span>
+        </div>
+
+        {% set allow_cmt = secret[20] if secret|length > 20 else 1 %}
+        {% if allow_cmt or allow_cmt == None %}
+        <!-- Composer -->
+        <form id="comment-form" class="comment-composer">
+            <img src="{{ avatar_url(session.get('user', 'Anonymous')) }}"
+                 alt="you" style="width:32px;height:32px;border-radius:50%;flex-shrink:0;">
+            <textarea id="comment-input" name="content" rows="2"
+                      placeholder="Add a comment…" required
+                      style="flex:1;border:none;background:transparent;font-size:13px;font-family:inherit;resize:none;outline:none;color:var(--text-dark);line-height:1.5;"></textarea>
+            <button type="submit" class="send-btn">Post</button>
+        </form>
+        {% else %}
+        <div style="background:rgba(245,87,108,.08);border:1.5px solid #f5576c;border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+            <span style="font-size:1.3rem;">💬</span>
+            <div>
+                <div style="font-weight:700;color:var(--text-dark);font-size:13px;margin-bottom:2px;">Comments Disabled</div>
+                <div style="font-size:12px;color:var(--text-light);">The author has turned off comments for this post.</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- List -->
+        {% if comments %}
+            {% for comment in comments %}
+            <div class="comment-card">
+                <div class="cc-head">
+                    🎭 {{ comment[3] if comment[3] else 'Anonymous' }}
+                    <span style="font-weight:500;color:var(--text-light);"> · {{ comment[4]|relative_time }}</span>
+                    <button onclick="toggleCommentReport({{ comment[0] }})"
+                            style="float:right;background:none;border:none;font-size:11px;color:var(--text-light);cursor:pointer;opacity:.4;" title="Report">🚩</button>
+                </div>
+                <div class="cc-text">{{ comment[2] }}</div>
+                <div id="comment-report-{{ comment[0] }}" style="display:none;margin-top:8px;">
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                        <input type="text" class="panel-input" placeholder="Reason…"
+                               id="creason-{{ comment[0] }}" style="flex:1;min-width:140px;padding:6px 10px;font-size:12px;font-family:inherit;border:1.5px solid var(--border-light);border-radius:7px;outline:none;background:#fff;">
+                        <button type="button" class="send-btn" style="font-size:11px;padding:5px 10px;"
+                                onclick="submitCommentReport({{ comment[0] }}, {{ secret[0] }})">Report</button>
+                        <button type="button" onclick="toggleCommentReport({{ comment[0] }})"
+                                style="padding:5px 8px;border-radius:7px;border:1px solid var(--border-light);background:#fff;font-size:11px;cursor:pointer;">✕</button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div style="text-align:center;padding:32px 20px;color:var(--text-light);">
+            <div style="font-size:2rem;margin-bottom:8px;">💭</div>
+            <div style="font-size:13px;">No comments yet — be the first.</div>
+        </div>
+        {% endif %}
+    </section>
+
 </div>
 
+<style>
+:root {
+    --bg-light: #f8f9fa;
+    --text-dark: #1a1a1a;
+    --text-medium: #4a5568;
+    --text-light: #718096;
+    --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --love: #ff6b9d;
+    --confession: #a685e2;
+    --general: #6bcfbc;
+    --coral: #f5576c;
+    --border-light: #e2e8f0;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+    /* legacy shims */
+    --midnight: #1a1a1a;
+    --slate: #4a5568;
+    --sand: #e2e8f0;
+    --ocean: #6bcfbc;
+    --charcoal: #1a1a1a;
+    --cream: #f8f9fa;
+}
+
+/* ── Layout ────────────────────────────────────────────── */
+.detail-wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    animation: fadeUp .45s ease both;
+}
+@keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to   { opacity:1; transform:none; }
+}
+
+/* ── Back link ─────────────────────────────────────────── */
+.detail-back {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 18px;
+    font-size: 13px; font-weight: 700;
+    color: var(--text-medium);
+    background: #fff;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    text-decoration: none;
+    margin-bottom: 14px;
+    transition: all .18s;
+    box-shadow: var(--shadow-sm);
+}
+.detail-back:hover { color: #667eea; border-color: #667eea; }
+
+/* ── Secret card ───────────────────────────────────────── */
+.secret-card {
+    background: #fff;
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    /* overflow:hidden removed — it was clipping the emoji picker */
+    box-shadow: var(--shadow-md);
+    margin-bottom: 14px;
+    position: relative;
+}
+
+/* Hero inner (meta + title) */
+.detail-hero-inner { padding: 18px 18px 14px; border-bottom: 1px solid var(--border-light); }
+
+.detail-meta {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: 8px; margin-bottom: 10px;
+}
+.detail-meta-item {
+    font-size: 12px; color: var(--text-light); font-weight: 600;
+    display: inline-flex; align-items: center; gap: 4px;
+}
+.detail-meta-user { text-decoration: none; color: var(--text-medium); font-weight: 700; }
+.detail-meta-user:hover { color: #667eea; }
+
+.detail-title {
+    font-size: 22px; font-weight: 800;
+    color: var(--text-dark); line-height: 1.3; margin-bottom: 10px;
+}
+
+/* Tags */
+.tags-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.tag-chip {
+    font-size: 12px; font-weight: 700;
+    color: #667eea; background: rgba(102,126,234,.1);
+    border-radius: 6px; padding: 2px 8px; text-decoration: none;
+    transition: background .18s;
+}
+.tag-chip:hover { background: rgba(102,126,234,.2); }
+
+/* Tag pills */
+.tag {
+    padding: 4px 11px; border-radius: 16px;
+    font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 4px;
+}
+.tag.love       { background: rgba(255,107,157,.15); color: #ff6b9d; }
+.tag.happy      { background: rgba(255,201,60,.15);  color: #e6a800; }
+.tag.confession { background: rgba(166,133,226,.15); color: #a685e2; }
+.tag.funny      { background: rgba(255,171,115,.15); color: #ff8c42; }
+.tag.general    { background: rgba(107,207,188,.15); color: #6bcfbc; }
+.tag.work       { background: rgba(77,150,255,.15);  color: #4d96ff; }
+
+.ww-divider { border: none; border-top: 1px solid var(--border-light); }
+
+/* Body padding wrapper */
+.secret-card .secret-body-wrap { padding: 16px 18px; }
+
+/* Body */
+.secret-body {
+    font-size: 15px; line-height: 1.75;
+    color: var(--text-medium); white-space: pre-wrap;
+    margin-bottom: 16px; transition: filter .3s;
+}
+
+/* ── Media Section ─────────────────────────────────────── */
+.media-section { margin: 0 0 16px; border-radius: 12px; overflow: hidden; }
+.media-label {
+    font-size: 11px; font-weight: 700; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--text-light);
+    margin-bottom: 8px; margin-top: 12px;
+    display: flex; align-items: center; gap: 4px;
+}
+.media-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); gap: 6px; }
+.media-photo-item { display: block; border-radius: 10px; overflow: hidden; aspect-ratio: 1; background: var(--border-light); }
+.media-photo-item img { width:100%; height:100%; object-fit:cover; pointer-events:none; user-select:none; }
+.media-video { width:100%; border-radius:12px; background:#000; max-height:420px; display:block; }
+.media-audio-row {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,201,60,.1); border: 1.5px solid rgba(255,201,60,.4);
+    border-radius: 12px; padding: 10px 16px;
+}
+.media-audio { flex:1; height:38px; }
+@media (max-width:600px) {
+    .media-photo-grid { grid-template-columns: repeat(2,1fr); }
+    .media-video { max-height:240px; }
+}
+
+/* ── Reactions ─────────────────────────────────────────── */
+.reactions-wrap {
+    display: flex; align-items: flex-start; gap: 10px;
+    flex-wrap: wrap; padding: 14px 18px;
+    border-top: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+    position: relative;
+    overflow: visible;
+}
+.reactions-label {
+    font-size: 11px; font-weight: 700; color: var(--text-light);
+    text-transform: uppercase; letter-spacing: .06em;
+    padding-top: 6px; flex-shrink: 0;
+}
+.reactions-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1; }
+
+.rxn-btn {
+    position: relative; display: inline-flex; align-items: center;
+    gap: 5px; padding: 7px 14px;
+    border: 1.5px solid var(--border-light);
+    border-radius: 24px; background: #fff;
+    cursor: pointer; transition: all .18s; overflow: hidden;
+    font-family: inherit;
+}
+.rxn-btn:hover { border-color: #667eea; background: rgba(102,126,234,.06); transform: translateY(-1px); }
+.rxn-btn.active { border-color: #ff6b9d; background: rgba(255,107,157,.08); }
+.rxn-btn.active .rxn-count { color: #ff6b9d; font-weight: 700; }
+.rxn-emoji { font-size: 1.1rem; line-height: 1; }
+.rxn-count { font-size: 12px; font-weight: 700; color: var(--text-medium); min-width: 12px; text-align: center; }
+.rxn-add { border-style: dashed; opacity: .55; padding: 7px 12px; }
+.rxn-add:hover { opacity: 1; }
+.rxn-ripple {
+    position: absolute; top:50%; left:50%;
+    width:0; height:0; border-radius:50%;
+    background: rgba(102,126,234,.3);
+    transform: translate(-50%,-50%); opacity:0; pointer-events:none;
+}
+.rxn-btn:active .rxn-ripple { animation: rxnRipple .5s ease-out; }
+@keyframes rxnRipple {
+    0%   { width:0;    height:0;    opacity:.5; }
+    100% { width:120px; height:120px; opacity:0; }
+}
+
+/* ── Emoji Picker ──────────────────────────────────────── */
+.epicker {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    width: min(360px, calc(100vw - 2rem));
+    background: #fff; border: 1.5px solid var(--border-light);
+    border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,.18);
+    z-index: 9999; overflow: hidden;
+    animation: epSlide .18s ease;
+}
+@keyframes epSlide { from { opacity:0; transform:translateY(-6px) scale(.98); } to { opacity:1; transform:none; } }
+.epicker-top { padding: 10px; border-bottom: 1px solid var(--border-light); background: var(--bg-light); }
+.esearch {
+    width:100%; padding:6px 12px; font-size:13px; font-family:inherit;
+    border:1.5px solid var(--border-light); border-radius:8px;
+    outline:none; background:#fff; margin-bottom:8px; transition:border-color .18s;
+}
+.esearch:focus { border-color: #667eea; }
+.ecats { display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; }
+.ecats::-webkit-scrollbar { display:none; }
+.ecat {
+    flex-shrink:0; padding:3px 8px; font-size:12px;
+    border:1.5px solid var(--border-light); border-radius:6px;
+    background:#fff; cursor:pointer; font-family:inherit;
+    color:var(--text-light); transition:all .15s;
+}
+.ecat:hover { border-color: #667eea; }
+.ecat.active { background: var(--gradient-1); border-color:transparent; color:#fff; }
+.egrid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(34px,1fr));
+    gap:1px; padding:8px; max-height:180px; overflow-y:auto; scrollbar-width:thin;
+}
+.egrid-btn {
+    display:flex; align-items:center; justify-content:center;
+    width:34px; height:34px; font-size:1.2rem;
+    border:none; border-radius:6px; background:transparent; cursor:pointer;
+    transition:background .12s, transform .12s; line-height:1;
+}
+.egrid-btn:hover { background:var(--border-light); transform:scale(1.18); }
+.egrid-btn.used  { background:rgba(102,126,234,.15); outline:1.5px solid #667eea; }
+
+/* ── Action bar (wireframe style) ─────────────────────── */
+.detail-actions {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    padding: 12px 18px; border-top: 1px solid var(--border-light);
+}
+.detail-act-btn {
+    flex: 1; padding: 10px;
+    border: 1.5px solid var(--border-light);
+    border-radius: 10px; background: #fff;
+    font-size: 13px; font-weight: 700;
+    color: var(--text-medium); cursor: pointer;
+    font-family: inherit; transition: all .18s;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    white-space: nowrap;
+}
+.detail-act-btn:hover { background: var(--bg-light); }
+.detail-act-btn.act-active { background: var(--gradient-1); color:#fff; border-color:transparent; }
+.act-report:hover { border-color: var(--coral); color: var(--coral); }
+
+/* Panels */
+.panel {
+    margin: 0 18px 12px;
+    padding: 12px; border-radius: 10px;
+    border: 1.5px solid var(--border-light);
+    background: var(--bg-light);
+    animation: fadeUp .2s ease;
+}
+.panel-share  { border-color: rgba(102,126,234,.3); background: rgba(102,126,234,.04); }
+.panel-report { border-color: rgba(245,87,108,.3);  background: rgba(245,87,108,.04); }
+.panel-label  { font-size: 12px; color: var(--text-light); margin-bottom: 8px; }
+.panel-row    { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.panel-input  {
+    flex:1; min-width:160px; padding:6px 10px;
+    font-size:13px; font-family:inherit;
+    border:1.5px solid var(--border-light); border-radius:7px;
+    outline:none; background:#fff; transition:border-color .18s;
+}
+.panel-input:focus { border-color:#667eea; }
+.panel-copy-btn   { padding:6px 12px; border-radius:7px; font-size:12px; font-weight:700; background:var(--gradient-1); color:#fff; border:none; cursor:pointer; font-family:inherit; }
+.panel-report-btn { padding:6px 12px; border-radius:7px; font-size:12px; font-weight:700; background:var(--coral); color:#fff; border:none; cursor:pointer; font-family:inherit; }
+.panel-cancel-btn { padding:6px 8px; border-radius:7px; font-size:12px; background:#fff; color:var(--text-light); border:1.5px solid var(--border-light); cursor:pointer; font-family:inherit; }
+
+/* Bookmark toast */
+.bm-toast {
+    position:fixed; bottom:80px; left:50%; transform:translateX(-50%);
+    background:#1a1a1a; color:#fff;
+    padding:8px 20px; border-radius:30px; font-size:13px; font-weight:700;
+    display:flex; align-items:center; gap:6px;
+    z-index:9999; box-shadow:var(--shadow-lg); white-space:nowrap;
+    animation:fadeUp .25s ease;
+}
+
+/* ── Comments area ─────────────────────────────────────── */
+.comment-area { background: var(--bg-light); padding: 16px 18px; }
+.comment-section-title {
+    font-size: 15px; font-weight: 800; color: var(--text-dark);
+    margin-bottom: 12px; display: flex; align-items: center; gap: 7px;
+}
+.cmt-count {
+    background: var(--border-light); color: var(--text-medium);
+    border-radius: 10px; padding: 1px 8px; font-size: 12px; font-weight: 700;
+}
+.comment-composer {
+    background: #fff; border: 1px solid var(--border-light);
+    border-radius: 12px; padding: 11px 14px;
+    display: flex; gap: 10px; align-items: flex-start;
+    margin-bottom: 14px; box-shadow: var(--shadow-sm);
+}
+.send-btn {
+    padding: 7px 14px; background: var(--gradient-1); color: #fff;
+    border: none; border-radius: 8px; font-size: 12px; font-weight: 700;
+    cursor: pointer; flex-shrink: 0; font-family: inherit;
+    transition: opacity .18s;
+}
+.send-btn:hover { opacity: .85; }
+.comment-card {
+    background: #fff; border: 1px solid var(--border-light);
+    border-radius: 12px; padding: 11px 13px;
+    margin-bottom: 9px; box-shadow: var(--shadow-sm);
+}
+.cc-head { font-size: 12px; font-weight: 700; color: var(--text-dark); margin-bottom: 5px; }
+.cc-text { font-size: 13px; color: var(--text-medium); line-height: 1.5; }
+.cc-actions { display: flex; gap: 12px; margin-top: 7px; }
+.cc-act { font-size: 11px; font-weight: 700; color: var(--text-light); cursor: pointer; }
+.cc-act.liked { color: #ff6b9d; }
+</style>
+
 <script>
-    function toggleReportForm() {
-        const form = document.getElementById('report-form');
-        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    const secretId = {{ secret[0] }};
+    const userReactions = {{ user_reactions|tojson }};
+    const customReactionCounts = {{ reaction_counts | tojson }};
+    let currentUserReactions = new Set(userReactions);
+
+    // ── Emoji DB ────────────────────────────────────────────────────
+    const EMOJI_DB = {
+        smileys:  ['😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','🥲','😋','😛','😜','🤪','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','😌','😔','😪','🤤','😴','😷','🤒','🤕','🤢','🤮','🤧','🥵','🥶','🥴','😵','🤯','🤠','🥳','😎','🤓','🧐','😕','😟','🙁','☹️','😮','😯','😲','😳','🥺','😦','😧','😨','😰','😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬','😈','👿'],
+        love:     ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','❤️‍🔥','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','🫶','✌️'],
+        hands:    ['👍','👎','👏','🙌','🤲','🤝','🙏','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','👇','☝️','👋','🤚','🖐️','✋','💪','🤜','🤛','👊','✊','🫴','🫵'],
+        nature:   ['🌸','🌺','🌻','🌹','🌷','💐','🍀','🌿','🌱','🌲','🌳','🌴','🍃','🍂','🍁','🌾','🌵','🌊','🌈','⚡','🔥','💧','🌙','☀️','⭐','🌟','💫','✨','🦋','🐝'],
+        food:     ['🍕','🍔','🍟','🌭','🌮','🌯','🥙','🍜','🍝','🍣','🍱','🥟','🍤','🧁','🍰','🎂','🍭','🍬','🍫','🍿','🍩','🍪','🍦','🍺','🍻','🥂','🍷','☕','🧋'],
+        activity: ['⚽','🏀','🏈','⚾','🎾','🏐','🎯','🎱','🎮','🎲','♟️','🎭','🎨','🎬','🎤','🎧','🎼','🥇','🏆','🎉','🎊','🎈','🎁'],
+        symbols:  ['🔥','💯','❗','❓','✅','❌','➕','➖','💲','🔄','⭐','🌟','💫','✨','🎉','🏆','🥇','🛑','⚡','💡','🔑','🎯','🚀','💎','🔮']
+    };
+    const ALL_EMOJIS = Object.values(EMOJI_DB).flat();
+    let activeCat = 'all';
+    let pickerOpen = false;
+
+    // ── Init ─────────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+        userReactions.forEach(r => {
+            const btn = document.querySelector(`[data-reaction="${r}"]`);
+            if (btn) btn.classList.add('active');
+        });
+        // Render existing custom emoji reactions
+        Object.entries(customReactionCounts).forEach(([key, count]) => {
+            if (key.startsWith('emoji_') && count > 0) {
+                const emoji = key.replace('emoji_', '');
+                ensureCustomBtn(emoji, count, key);
+                const btn = document.querySelector(`[data-reaction="${key}"]`);
+                if (btn && currentUserReactions.has(key)) btn.classList.add('active');
+            }
+        });
+        syncBookmarkBtn();
+    });
+
+    document.addEventListener('click', (ev) => {
+        if (pickerOpen) {
+            const picker = document.getElementById('emoji-picker');
+            const addBtn = document.getElementById('add-reaction-btn');
+            if (!picker.contains(ev.target) && ev.target !== addBtn) {
+                picker.style.display = 'none';
+                pickerOpen = false;
+            }
+        }
+    });
+
+    // ── Toggle reaction ──────────────────────────────────────────────
+    async function toggleReaction(reactionType) {
+        try {
+            const res = await fetch(`/reaction/${secretId}/${encodeURIComponent(reactionType)}`, {
+                method: 'POST', headers: {'Content-Type':'application/json'}
+            });
+            if (res.status === 401 || res.redirected) { window.location.href = '/login'; return; }
+            if (!res.ok) throw new Error('Request failed');
+            await res.json();
+            window.location.reload();
+        } catch(e) { console.error(e); }
     }
 
-    function toggleCommentReport(commentId) {
-        const form = document.getElementById(`comment-report-${commentId}`);
-        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    function ensureCustomBtn(emoji, count, key) {
+        const slot = document.getElementById('custom-reactions-slot');
+        if (document.querySelector(`[data-reaction="${key}"]`)) return;
+        const btn = document.createElement('button');
+        btn.className = 'rxn-btn';
+        btn.dataset.reaction = key;
+        btn.title = emoji;
+        btn.onclick = () => toggleReaction(key);
+        btn.innerHTML = `<span class="rxn-emoji">${emoji}</span><span class="rxn-count" id="count-${key}">${count}</span><div class="rxn-ripple"></div>`;
+        slot.appendChild(btn);
+    }
+
+    // ── Emoji picker ─────────────────────────────────────────────────
+    function renderGrid(list) {
+        const grid = document.getElementById('emoji-grid');
+        grid.innerHTML = '';
+        list.forEach(em => {
+            const b = document.createElement('button');
+            b.className = 'egrid-btn' + (currentUserReactions.has('emoji_'+em) ? ' used' : '');
+            b.textContent = em; b.title = em;
+            b.onclick = () => pickEmoji(em);
+            grid.appendChild(b);
+        });
+    }
+    function showCat(cat, btn) {
+        activeCat = cat;
+        document.querySelectorAll('.ecat').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('emoji-search').value = '';
+        renderGrid(cat==='all' ? ALL_EMOJIS : (EMOJI_DB[cat]||[]));
+    }
+    function filterEmojis(q) {
+        if (!q.trim()) { renderGrid(activeCat==='all'?ALL_EMOJIS:(EMOJI_DB[activeCat]||[])); return; }
+        renderGrid(ALL_EMOJIS.filter(e=>e.includes(q.trim())));
+    }
+    function toggleEmojiPicker(e) {
+        e.stopPropagation();
+        const picker = document.getElementById('emoji-picker');
+        pickerOpen = !pickerOpen;
+        if (pickerOpen) {
+            picker.style.display = 'block';
+            renderGrid(ALL_EMOJIS);
+            setTimeout(() => document.getElementById('emoji-search').focus(), 40);
+        } else {
+            picker.style.display = 'none';
+        }
+    }
+    async function pickEmoji(emoji) {
+        document.getElementById('emoji-picker').style.display = 'none';
+        pickerOpen = false;
+        await toggleReaction('emoji_'+emoji);
+    }
+
+    // ── Report ───────────────────────────────────────────────────────
+    function toggleReportForm() {
+        const f = document.getElementById('report-form');
+        f.style.display = f.style.display==='none' ? 'block' : 'none';
+    }
+    function toggleCommentReport(id) {
+        const f = document.getElementById(`comment-report-${id}`);
+        f.style.display = f.style.display==='none' ? 'block' : 'none';
+    }
+
+    // ── Share ────────────────────────────────────────────────────────
+    async function shareSecret() {
+        const panel = document.getElementById('share-panel');
+        const btn   = document.querySelector('.act-share');
+        if (panel.style.display==='block') { panel.style.display='none'; btn.classList.remove('act-active'); return; }
+        
+        // Simply use the current page URL
+        document.getElementById('share-link-input').value = window.location.href;
+        panel.style.display='block';
+        btn.classList.add('act-active');
+        panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+    function copyShareLink(event) {
+        const input = document.getElementById('share-link-input');
+        navigator.clipboard.writeText(input.value).then(()=>{
+            const btn = event.target;
+            const orig = btn.textContent;
+            btn.textContent='✓ Copied';
+            setTimeout(()=>{btn.textContent=orig;},2000);
+        }).catch(()=>{
+            input.select(); document.execCommand('copy');
+        });
+    }
+
+    // ── Bookmark ─────────────────────────────────────────────────────
+    let isBookmarked = {{ is_bookmarked | tojson }};
+    function syncBookmarkBtn() {
+        const btn = document.getElementById('bookmark-btn');
+        if (!btn) return;
+        if (isBookmarked) {
+            btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> Saved`;
+            btn.classList.add('act-active');
+        } else {
+            btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> Save`;
+            btn.classList.remove('act-active');
+        }
+    }
+    let toastTimer;
+    function showBmToast(saved) {
+        const t = document.getElementById('bookmark-toast');
+        document.getElementById('bm-toast-icon').textContent = saved ? '🔖' : '✅';
+        document.getElementById('bm-toast-msg').textContent  = saved ? 'Saved!' : 'Removed';
+        t.style.display='flex';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(()=>{t.style.display='none';},2200);
+    }
+    async function toggleBookmark() {
+        {% if not session.get('user') %}window.location.href='/login';return;{% endif %}
+        try {
+            const res  = await fetch(`/bookmark/${secretId}`,{method:'POST',headers:{'Content-Type':'application/json'}});
+            const data = await res.json();
+            isBookmarked = data.bookmarked;
+            syncBookmarkBtn();
+            showBmToast(isBookmarked);
+        } catch(e){ console.error(e); }
+    }
+
+    // ── Comment submit → refresh ──────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+        const commentForm = document.getElementById('comment-form');
+        if (commentForm) {
+            commentForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const input = document.getElementById('comment-input');
+                const content = input.value.trim();
+                if (!content) return;
+                const submitBtn = commentForm.querySelector('.send-btn');
+                if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Posting…'; }
+                try {
+                    const fd = new FormData();
+                    fd.append('content', content);
+                    const res = await fetch('/comment/{{ secret[0] }}', {
+                        method: 'POST', body: fd
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        window.location.reload();
+                    } else {
+                        throw new Error(data.error || 'Server error ' + res.status);
+                    }
+                } catch(err) {
+                    console.error('Comment error:', err);
+                    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Post'; }
+                    alert('Could not post comment. Please try again.');
+                }
+            });
+        }
+
+        // ── Secret report submit → refresh ────────────────────────────
+        const secretReportForm = document.getElementById('secret-report-form');
+        if (secretReportForm) {
+            secretReportForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const reason = document.getElementById('secret-report-reason').value.trim();
+                if (!reason) return;
+                const fd = new FormData();
+                fd.append('reason', reason);
+                try {
+                    await fetch('{{ url_for("report_secret", secret_id=secret[0]) }}', {
+                        method: 'POST', body: fd
+                    });
+                    window.location.reload();
+                } catch(err) { console.error(err); }
+            });
+        }
+    });
+
+    // ── Comment report submit → refresh ──────────────────────────────
+    async function submitCommentReport(commentId, secretId) {
+        const input = document.getElementById(`creason-${commentId}`);
+        const reason = input.value.trim();
+        if (!reason) return;
+        const fd = new FormData();
+        fd.append('reason', reason);
+        fd.append('secret_id', secretId);
+        try {
+            await fetch(`/report_comment/${commentId}`, { method: 'POST', body: fd });
+            window.location.reload();
+        } catch(err) { console.error(err); }
     }
 </script>
 {% endblock %}

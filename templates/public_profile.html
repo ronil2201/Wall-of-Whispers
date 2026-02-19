@@ -1,0 +1,444 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profile_identity }} · Wall of Whispers{% endblock %}
+
+{% block extra_styles %}
+:root {
+  --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  --border-light: #e2e8f0;
+  --bg-light: #f8f9fa;
+  --text-dark: #1a1a1a;
+  --text-medium: #4a5568;
+  --text-light: #718096;
+  --ww-love: #ff6b9d;
+  --ww-confession: #a685e2;
+  --ww-funny: #ffab73;
+  --ww-general: #6bcfbc;
+  --ww-work: #4d96ff;
+  --ww-happy: #ffc93c;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+}
+
+.ww-pub-wrap { animation: fadeUp .5s ease; }
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── Profile hero ── */
+.profile-hero {
+  background: var(--gradient-2);
+  padding: 28px 20px 20px;
+  text-align: center;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
+.profile-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 75% 40%, rgba(255,255,255,.12), transparent 55%);
+}
+.profile-av {
+  width: 82px; height: 82px; border-radius: 50%;
+  border: 4px solid rgba(255,255,255,.6);
+  display: block; position: relative; object-fit: cover;
+}
+
+/* ── Hero avatar + inline follow button ── */
+.hero-avatar-wrap {
+  position: relative;
+  width: 82px;
+  margin: 0 auto 20px;
+}
+.hero-follow-btn {
+  position: absolute;
+  bottom: -10px; left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 11px; font-weight: 800;
+  cursor: pointer; font-family: inherit;
+  white-space: nowrap;
+  transition: all .2s;
+  line-height: 1.5;
+  box-shadow: 0 2px 8px rgba(0,0,0,.18);
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.hf-primary {
+  background: #fff; color: #667eea;
+  border: 2px solid rgba(255,255,255,.9);
+}
+.hf-primary:hover { background: rgba(255,255,255,.88); }
+.hf-following {
+  background: rgba(255,255,255,.22); color: #fff;
+  border: 2px solid rgba(255,255,255,.7);
+  backdrop-filter: blur(4px);
+}
+.hf-following:hover { background: rgba(245,87,108,.75); border-color: transparent; }
+
+/* ── Copy toast ── */
+.copy-toast {
+  position: fixed;
+  bottom: 28px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #1a1a1a; color: #fff;
+  padding: 9px 20px; border-radius: 24px;
+  font-size: 13px; font-weight: 700;
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s, transform .25s;
+  z-index: 9999; white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0,0,0,.25);
+}
+.copy-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── Hero corner share button ── */
+.hero-share-btn {
+  position: absolute;
+  top: 14px; right: 14px;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.2);
+  border: 1.5px solid rgba(255,255,255,.45);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s;
+  z-index: 2;
+  font-family: inherit;
+  box-shadow: 0 2px 8px rgba(0,0,0,.12);
+}
+.hero-share-btn:hover {
+  background: rgba(255,255,255,.35);
+  border-color: rgba(255,255,255,.7);
+  transform: scale(1.1);
+  box-shadow: 0 4px 14px rgba(0,0,0,.18);
+}
+.hero-share-btn:active { transform: scale(.96); }
+.profile-name { font-size: 26px; font-weight: 800; margin-bottom: 3px; position: relative; }
+.profile-sub  { font-size: 13px; opacity: .78; position: relative; }
+.profile-stats {
+  display: flex; justify-content: center; gap: 28px;
+  margin-top: 16px; position: relative;
+}
+.ps-item { text-align: center; cursor: pointer; }
+.ps-num  { font-size: 20px; font-weight: 800; line-height: 1.1; }
+.ps-lbl  { font-size: 11px; opacity: .78; font-weight: 600; }
+
+/* ── Actions bar ── */
+.profile-actions-bar {
+  display: flex; gap: 10px;
+  padding: 0 0 12px;
+}
+.pa-btn {
+  flex: 1; padding: 10px;
+  border-radius: 10px;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; border: none;
+  font-family: inherit; transition: all .18s;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  text-decoration: none;
+}
+.pa-primary { background: var(--gradient-1); color: #fff; box-shadow: 0 4px 10px rgba(102,126,234,.3); }
+.pa-primary:hover { opacity: .9; }
+.pa-outline { background: #fff; color: #667eea; border: 2px solid #667eea; }
+.pa-outline:hover { background: rgba(102,126,234,.06); }
+.pa-follow-active { background: transparent; color: #667eea; border: 2px solid #667eea; }
+.pa-follow-active:hover { border-color: #f5576c; color: #f5576c; background: rgba(245,87,108,.06); }
+
+/* ── Tabs ── */
+.tabs-row {
+  display: flex; gap: 4px;
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 8px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow: var(--shadow-sm);
+}
+.tabs-row::-webkit-scrollbar { display: none; }
+.tab-pill {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+  color: var(--text-medium);
+  border: 1.5px solid transparent;
+  transition: all .18s;
+  background: transparent; font-family: inherit;
+}
+.tab-pill.active {
+  background: rgba(102,126,234,.1);
+  color: #667eea;
+  border-color: rgba(102,126,234,.3);
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── Secret card ── */
+.pub-secret-card {
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid var(--border-light);
+  border-left: 4px solid #667eea;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow .2s, transform .2s;
+  text-decoration: none;
+  display: block;
+  color: inherit;
+}
+.pub-secret-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.pub-secret-card h4 { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--text-dark); }
+.pub-secret-meta { font-size: 12px; color: var(--text-light); display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* ── User list ── */
+.user-list-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; background: #fff;
+  border-radius: 12px; border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm); margin-bottom: 8px;
+  transition: box-shadow .2s;
+}
+.user-list-item:hover { box-shadow: var(--shadow-md); }
+.user-list-name { flex: 1; font-weight: 600; color: var(--text-dark); text-decoration: none; }
+.user-list-name:hover { color: #667eea; }
+
+.mini-follow-btn {
+  padding: 5px 13px; border-radius: 20px;
+  font-size: 12px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+  border: 1.5px solid #667eea; transition: all .2s;
+}
+.mf-following     { background: transparent; color: #667eea; }
+.mf-following:hover { border-color: #f5576c; color: #f5576c; }
+.mf-not-following { background: #667eea; color: white; }
+.mf-not-following:hover { background: transparent; color: #667eea; }
+
+/* ── Empty state ── */
+.empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-light); }
+.empty-state .big-icon { font-size: 3rem; margin-bottom: 10px; opacity: .45; display: block; }
+.empty-state p { font-size: 14px; }
+
+.list-loading { text-align: center; padding: 2rem; color: var(--text-light); font-size: 13px; }
+{% endblock %}
+
+{% block content %}
+<div class="ww-pub-wrap">
+
+  <!-- Profile hero -->
+  <div class="profile-hero">
+    <!-- Share icon — top-right corner -->
+    <button class="hero-share-btn" onclick="shareProfile()" title="Copy profile link">📤</button>
+
+    <div class="hero-avatar-wrap">
+      <img src="{{ avatar_url(profile_identity) }}" class="profile-av" alt="avatar">
+      {% if not is_own_profile and me %}
+      <button id="follow-btn"
+              class="hero-follow-btn {{ 'hf-following' if already_following else 'hf-primary' }}"
+              onclick="toggleFollow()">
+        {{ '✓ Following' if already_following else '+ Follow' }}
+      </button>
+      {% elif not is_own_profile and not me %}
+      <a href="{{ url_for('login') }}" class="hero-follow-btn hf-primary" style="text-decoration:none;">+ Follow</a>
+      {% endif %}
+    </div>
+    <div class="profile-name">{{ profile_identity }}</div>
+    <div class="profile-sub">Anonymous Whisperer</div>
+    <div class="profile-stats">
+      <div class="ps-item" onclick="switchTab('secrets', document.querySelector('[data-tab=secrets]'))">
+        <div class="ps-num">{{ secrets | length }}</div>
+        <div class="ps-lbl">Whispers</div>
+      </div>
+      <div class="ps-item" onclick="switchTab('followers', document.querySelector('[data-tab=followers]'))">
+        <div class="ps-num" id="followers-count">{{ followers }}</div>
+        <div class="ps-lbl">Followers</div>
+      </div>
+      <div class="ps-item" onclick="switchTab('following', document.querySelector('[data-tab=following]'))">
+        <div class="ps-num" id="following-count">{{ following_count }}</div>
+        <div class="ps-lbl">Following</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions bar -->
+  <div class="profile-actions-bar">
+    {% if is_own_profile %}
+    <a href="{{ url_for('profile') }}" class="pa-btn pa-primary">✏️ Edit Profile</a>
+    {% endif %}
+  </div>
+
+  <!-- Copy toast -->
+  <div class="copy-toast" id="copy-toast">🔗 Link copied!</div>
+
+  <!-- Tabs -->
+  <div class="tabs-row">
+    <button class="tab-pill active" data-tab="secrets"   onclick="switchTab('secrets',this)">🤫 Whispers</button>
+    <button class="tab-pill"        data-tab="followers" onclick="switchTab('followers',this)">👥 Followers</button>
+    <button class="tab-pill"        data-tab="following" onclick="switchTab('following',this)">➡️ Following</button>
+  </div>
+
+  <!-- SECRETS TAB -->
+  <div id="tab-secrets" class="tab-panel active">
+    {% if secrets %}
+      {% for s in secrets %}
+      <a href="/secret/{{ s[1] }}" class="pub-secret-card">
+        <h4>{{ s[2] }}</h4>
+        <div class="pub-secret-meta">
+          <span>{{ s[3] or 'Post' }}</span>
+          <span>❤️ {{ s[5] }}</span>
+          <span>💬 {{ s[6] }}</span>
+        </div>
+      </a>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <span class="big-icon">🤫</span>
+        <p>No public whispers yet.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- FOLLOWERS TAB -->
+  <div id="tab-followers" class="tab-panel">
+    <div id="followers-list" class="user-list">
+      <div class="list-loading">Loading…</div>
+    </div>
+  </div>
+
+  <!-- FOLLOWING TAB -->
+  <div id="tab-following" class="tab-panel">
+    <div id="following-list" class="user-list">
+      <div class="list-loading">Loading…</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const PROFILE_IDENTITY = {{ profile_identity | tojson }};
+const ME = {{ me | tojson }};
+let followersLoaded = false, followingLoaded = false;
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else document.querySelector(`[data-tab=${name}]`)?.classList.add('active');
+  document.getElementById(`tab-${name}`).classList.add('active');
+  if (name === 'followers' && !followersLoaded) loadList('followers');
+  if (name === 'following' && !followingLoaded) loadList('following');
+}
+
+async function loadList(type) {
+  const container = document.getElementById(`${type}-list`);
+  container.innerHTML = '<div class="list-loading">Loading…</div>';
+  try {
+    const res   = await fetch(`/api/${type}/${PROFILE_IDENTITY}`);
+    const data  = await res.json();
+    const items = data[type] || [];
+    if (type === 'followers') followersLoaded = true;
+    else followingLoaded = true;
+
+    if (!items.length) {
+      container.innerHTML = `<div class="empty-state"><span class="big-icon">${type==='followers'?'👤':'🔭'}</span><p>No ${type} yet.</p></div>`;
+      return;
+    }
+    container.innerHTML = '';
+    items.forEach(u => {
+      const isSelf = (ME === u.identity);
+      container.insertAdjacentHTML('beforeend', `
+        <div class="user-list-item" id="ul-${CSS.escape(u.identity)}">
+          <img src="${u.avatar_url || 'https://api.dicebear.com/7.x/adventurer/svg?seed='+encodeURIComponent(u.identity)+'&backgroundColor=667eea'}"
+               width="40" height="40" style="border-radius:50%;flex-shrink:0;" alt="">
+          <a href="/user/${encodeURIComponent(u.identity)}" class="user-list-name">${u.identity}</a>
+          ${ME && !isSelf ? `
+          <button class="mini-follow-btn ${u.you_follow?'mf-following':'mf-not-following'}"
+                  data-identity="${u.identity}" data-following="${u.you_follow?'1':'0'}"
+                  onclick="miniToggleFollow(this)">
+            ${u.you_follow ? '✓ Following' : '+ Follow'}
+          </button>` : ''}
+        </div>`);
+    });
+  } catch(e) {
+    container.innerHTML = '<div class="empty-state"><p>Failed to load. Please try again.</p></div>';
+  }
+}
+
+async function toggleFollow() {
+  const btn = document.getElementById('follow-btn');
+  if (!btn) return;
+  btn.disabled = true;
+  const old = btn.textContent.trim();
+  btn.textContent = '…';
+  try {
+    const res  = await fetch(`/api/follow/${encodeURIComponent(PROFILE_IDENTITY)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+    });
+    const data = await res.json();
+    if (data.success) {
+      btn.className = `hero-follow-btn ${data.following ? 'hf-following' : 'hf-primary'}`;
+      btn.textContent = data.following ? '✓ Following' : '+ Follow';
+      document.getElementById('followers-count').textContent = data.followers_count;
+      followersLoaded = false;
+      followingLoaded = false;
+    } else { btn.textContent = old; }
+  } catch(e) { btn.textContent = old; }
+  finally { btn.disabled = false; }
+}
+
+async function miniToggleFollow(btn) {
+  const identity = btn.dataset.identity;
+  const wasFollowing = btn.dataset.following === '1';
+  btn.disabled = true; btn.textContent = '…';
+  try {
+    const res  = await fetch(`/api/follow/${encodeURIComponent(identity)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+    });
+    const data = await res.json();
+    if (data.success) {
+      btn.dataset.following = data.following ? '1' : '0';
+      btn.className = `mini-follow-btn ${data.following ? 'mf-following' : 'mf-not-following'}`;
+      btn.textContent = data.following ? '✓ Following' : '+ Follow';
+    } else { btn.textContent = wasFollowing ? '✓ Following' : '+ Follow'; }
+  } catch(e) { btn.textContent = wasFollowing ? '✓ Following' : '+ Follow'; }
+  finally { btn.disabled = false; }
+}
+
+/* ── Share / copy public profile link ── */
+function shareProfile() {
+  const url = `${window.location.origin}/user/${encodeURIComponent(PROFILE_IDENTITY)}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(showCopyToast).catch(() => fallbackCopy(url));
+  } else {
+    fallbackCopy(url);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showCopyToast(); } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+function showCopyToast() {
+  const toast = document.getElementById('copy-toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2400);
+}
+</script>
+{% endblock %}

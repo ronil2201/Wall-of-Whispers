@@ -3,913 +3,692 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Secret Platform{% endblock %}</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+    <title>{% block title %}Wall of Whispers{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         :root {
-            --charcoal: #1a1a1a;
-            --slate: #2d2d2d;
-            --cream: #f8f5f0;
-            --sand: #e8e3db;
-            --coral: #ff6b6b;
-            --ocean: #4ecdc4;
-            --midnight: #1e3a5f;
-            --gold: #ffd93d;
-            --shadow: rgba(0, 0, 0, 0.12);
+            --bg-primary: #fafafa;
+            --bg-white: #ffffff;
+            --bg-light: #f8f9fa;
+            --text-dark: #1a1a1a;
+            --text-medium: #4a5568;
+            --text-light: #718096;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --gradient-5: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --love: #ff6b9d;
+            --happy: #ffc93c;
+            --confession: #a685e2;
+            --funny: #ffab73;
+            --general: #6bcfbc;
+            --work: #4d96ff;
+            --coral: #f5576c;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+            --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,.12);
+            --border-light: #e2e8f0;
+            --border-radius: 16px;
         }
 
         body {
-            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: linear-gradient(135deg, var(--cream) 0%, var(--sand) 100%);
-            background-attachment: fixed;
-            color: var(--charcoal);
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            background: #eef0f8;
+            color: var(--text-dark);
             line-height: 1.6;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
         }
 
-        /* Navigation */
-        .nav-bar {
-            background: var(--charcoal);
-            padding: 1rem 2rem;
+        /* ── Sticky Top Header ─────────────────────────────── */
+        .ww-header {
+            background: rgba(255,255,255,.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-light);
+            padding: 11px 20px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
+            gap: 12px;
             position: sticky;
             top: 0;
             z-index: 1000;
-            box-shadow: 0 4px 12px var(--shadow);
-            position: relative;
+            box-shadow: var(--shadow-sm);
         }
 
-        .logo {
-            font-family: 'DM Serif Display', serif;
-            font-size: 1.5rem;
-            color: var(--cream);
+        .ww-logo {
+            font-family: 'Caveat', cursive;
+            font-size: 24px;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-        }
-
-        .nav-btn {
-            padding: 0.75rem 1.5rem;
-            border: 2px solid var(--cream);
-            background: transparent;
-            color: var(--cream);
-            border-radius: 50px;
-            cursor: pointer;
-            font-family: 'DM Sans', sans-serif;
-            font-weight: 500;
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
+            gap: 6px;
+            flex-shrink: 0;
             text-decoration: none;
-            display: inline-block;
         }
 
-        .nav-btn:hover {
-            background: var(--cream);
-            color: var(--charcoal);
-            transform: translateY(-2px);
-        }
-
-        .nav-btn.primary {
-            background: var(--ocean);
-            border-color: var(--ocean);
-            color: white;
-        }
-
-        .nav-btn.primary:hover {
-            background: #3db8af;
-            border-color: #3db8af;
-        }
-
-        .nav-btn.secondary {
-            background: var(--coral);
-            border-color: var(--coral);
-            color: white;
-        }
-
-        .nav-btn.secondary:hover {
-            background: #ff5252;
-            border-color: #ff5252;
-        }
-
-        .user-badge {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.625rem 1rem;
-            background: rgba(248, 245, 240, 0.1);
-            border-radius: 50px;
-            color: var(--cream);
-            font-size: 0.9rem;
-            border: 1px solid rgba(248, 245, 240, 0.2);
-        }
-
-        /* Hamburger Menu */
-        .hamburger {
-            display: none;
-            flex-direction: column;
-            gap: 0.25rem;
-            cursor: pointer;
-            padding: 0.5rem;
-        }
-
-        .hamburger span {
-            width: 25px;
-            height: 3px;
-            background: var(--cream);
-            border-radius: 2px;
-            transition: all 0.3s ease;
-        }
-
-        .mobile-menu {
-            display: none;
-            background: var(--slate);
-            padding: 1rem;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            z-index: 9999;
-            overflow-y: auto;
-            padding-top: 5rem;
-        }
-
-        .mobile-menu.active {
-            display: block;
-        }
-
-        .mobile-menu-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.7);
-            z-index: 9998;
-            display: none;
-        }
-
-        .mobile-menu-overlay.active {
-            display: block;
-        }
-
-        .mobile-menu-header {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            background: var(--charcoal);
-            padding: 1rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 10000;
-            box-shadow: 0 4px 12px var(--shadow);
-        }
-
-        .close-menu {
-            font-size: 2rem;
-            color: var(--cream);
-            cursor: pointer;
-            background: none;
-            border: none;
-            padding: 0.5rem;
-            line-height: 1;
-        }
-
-        .mobile-menu a, .mobile-menu .nav-btn {
-            display: block;
-            margin: 0.5rem 0;
-            width: 100%;
-            text-align: center;
-        }
-
-        /* Main Content */
-        .content {
-            max-width: 1400px;
-            width: 95%;
-            margin: 2rem auto;
-            padding: 0 2rem;
+        /* Search */
+        .ww-search-wrap {
             flex: 1;
+            max-width: 280px;
+            position: relative;
+            display: none;
+        }
+        @media (min-width: 640px) { .ww-search-wrap { display: block; } }
+        .ww-search-icon {
+            position: absolute;
+            left: 11px; top: 50%;
+            transform: translateY(-50%);
+            font-size: 13px;
+            color: var(--text-light);
+            pointer-events: none;
+        }
+        .ww-search-inp {
+            width: 100%;
+            padding: 8px 14px 8px 32px;
+            background: var(--bg-light);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: inherit;
+            color: var(--text-medium);
+            outline: none;
+            transition: all .18s;
+        }
+        .ww-search-inp:focus { border-color: #667eea; background: #fff; }
+
+        /* Nav actions */
+        .ww-nav-actions { display: flex; align-items: center; gap: 6px; }
+
+        .icon-btn {
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            background: transparent; border: none;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            transition: all .18s;
+            position: relative;
+            color: var(--text-medium);
+            text-decoration: none;
+        }
+        .icon-btn:hover { background: var(--bg-light); transform: scale(1.05); }
+        .icon-btn .dot {
+            position: absolute; top: 7px; right: 7px;
+            width: 8px; height: 8px;
+            background: var(--love);
+            border-radius: 50%; border: 2px solid #fff;
         }
 
-        /* Page Title */
-        .page-title {
-            font-family: 'DM Serif Display', serif;
-            font-size: clamp(2rem, 5vw, 3rem);
-            color: var(--midnight);
-            margin-bottom: 0.5rem;
-            animation: fadeInUp 0.6s ease;
+        .avatar-btn {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            border: 2px solid #667eea;
+            cursor: pointer;
+            transition: transform .18s;
+            object-fit: cover;
+            display: block;
         }
+        .avatar-btn:hover { transform: scale(1.1); }
 
-        .page-subtitle {
-            color: var(--slate);
-            font-size: 1.1rem;
-            margin-bottom: 2rem;
-            animation: fadeInUp 0.6s 0.1s ease both;
+        /* ── Desktop nav links (visible on wider screens) ── */
+        .nav-links-desktop {
+            display: none;
+            align-items: center;
+            gap: 6px;
         }
+        @media (min-width: 900px) { .nav-links-desktop { display: flex; } }
 
-        /* Cards */
-        .card {
+        .nav-pill {
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px; font-weight: 700;
+            color: var(--text-medium);
+            background: var(--bg-light);
+            border: 1px solid var(--border-light);
+            text-decoration: none;
+            transition: all .18s;
+            white-space: nowrap;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .nav-pill:hover { background: #667eea; color: #fff; border-color: #667eea; }
+        .nav-pill.primary {
+            background: var(--gradient-1);
+            color: #fff; border-color: transparent;
+            box-shadow: 0 4px 12px rgba(102,126,234,.3);
+        }
+        .nav-pill.primary:hover { opacity: .9; }
+        .nav-pill.danger { background: rgba(245,87,108,.1); color: var(--coral); border-color: rgba(245,87,108,.35); }
+        .nav-pill.danger:hover { background: rgba(245,87,108,.18); }
+
+        /* ── Notification bell ── */
+        .notif-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+        .notif-badge {
+            position: absolute;
+            top: -3px; right: -3px;
+            background: var(--coral);
+            color: white;
+            font-size: 0.6rem; font-weight: 700;
+            min-width: 16px; height: 16px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            padding: 0 3px;
+            border: 2px solid #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .notif-badge.hidden { display: none; }
+
+        /* Dropdown panel */
+        .notif-panel {
+            position: absolute;
+            top: calc(100% + 10px); right: 0;
+            width: 340px;
             background: white;
             border-radius: 16px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 4px 12px var(--shadow);
-            border-left: 4px solid var(--ocean);
-            transition: all 0.3s ease;
-            animation: fadeInUp 0.6s ease;
+            box-shadow: 0 20px 60px rgba(0,0,0,.15);
+            z-index: 2000;
+            opacity: 0; transform: translateY(-10px) scale(0.97);
+            pointer-events: none;
+            transition: opacity .2s ease, transform .22s cubic-bezier(0.34,1.56,0.64,1);
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+        }
+        .notif-panel.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: all; }
+
+        .notif-panel-header {
+            padding: 14px 18px 12px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--gradient-1);
+            color: #fff;
+        }
+        .notif-panel-title { font-size: 15px; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .notif-mark-all {
+            font-size: 12px; color: rgba(255,255,255,.8);
+            cursor: pointer; background: none; border: none;
+            font-family: inherit; font-weight: 700;
+            padding: 3px 8px; border-radius: 6px;
+            transition: background .2s;
+        }
+        .notif-mark-all:hover { background: rgba(255,255,255,.15); }
+
+        .notif-list { max-height: 360px; overflow-y: auto; overscroll-behavior: contain; }
+        .notif-list::-webkit-scrollbar { width: 4px; }
+        .notif-list::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 4px; }
+
+        .notif-item {
+            display: flex; align-items: flex-start; gap: 10px;
+            padding: 13px 18px;
+            border-bottom: 1px solid var(--bg-light);
+            cursor: pointer; transition: background .18s;
+            text-decoration: none; color: inherit;
+            position: relative;
+        }
+        .notif-item:last-child { border-bottom: none; }
+        .notif-item:hover { background: var(--bg-light); }
+        .notif-item.unread { background: rgba(102,126,234,.04); }
+        .notif-item.unread::before {
+            content: ''; position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 3px; background: #667eea;
         }
 
-        .card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 24px var(--shadow);
+        .notif-icon {
+            width: 36px; height: 36px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem; flex-shrink: 0; margin-top: 2px;
+        }
+        .notif-icon.like     { background: rgba(255,107,107,.15); }
+        .notif-icon.comment  { background: rgba(78,205,196,.15); }
+        .notif-icon.reply    { background: rgba(255,217,61,.15); }
+        .notif-icon.reaction { background: rgba(30,58,95,.12); }
+
+        .notif-body { flex: 1; min-width: 0; }
+        .notif-text { font-size: 13px; color: var(--text-dark); line-height: 1.4; margin-bottom: 3px; }
+        .notif-text strong { color: var(--text-dark); font-weight: 700; }
+        .notif-secret { font-size: 11px; color: var(--text-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .notif-time { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+        .notif-empty { padding: 40px 24px; text-align: center; color: var(--text-light); }
+        .notif-empty-icon { font-size: 2.5rem; margin-bottom: 10px; opacity: .5; }
+        .notif-empty p { font-size: 13px; }
+
+        .notif-panel-footer { padding: 10px 18px; text-align: center; border-top: 1px solid var(--border-light); background: var(--bg-light); }
+        .notif-panel-footer a { font-size: 12px; color: #667eea; text-decoration: none; font-weight: 700; }
+
+        /* Mobile notification badge */
+        .mobile-notif-badge {
+            position: absolute; top: 2px; right: 4px;
+            background: var(--coral); color: white;
+            font-size: 0.55rem; font-weight: 700;
+            min-width: 14px; height: 14px;
+            border-radius: 7px;
+            display: flex; align-items: center; justify-content: center;
+            padding: 0 3px; border: 1.5px solid #fff;
+        }
+        .mobile-notif-badge.hidden { display: none; }
+
+        /* Bell ring animation */
+        @keyframes bellRing {
+            0%   { transform: rotate(0); }
+            15%  { transform: rotate(15deg); }
+            30%  { transform: rotate(-12deg); }
+            45%  { transform: rotate(10deg); }
+            60%  { transform: rotate(-8deg); }
+            75%  { transform: rotate(5deg); }
+            100% { transform: rotate(0); }
+        }
+        .icon-btn.ringing { animation: bellRing 0.6s ease; }
+
+        @media (max-width: 600px) {
+            .notif-panel {
+                position: fixed;
+                top: auto; bottom: 70px;
+                right: 8px; left: 8px;
+                width: auto;
+            }
         }
 
-        .card-title {
-            font-family: 'DM Serif Display', serif;
-            font-size: 1.5rem;
-            color: var(--midnight);
-            margin-bottom: 1rem;
-        }
-
-        .card-meta {
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-            align-items: center;
-            font-size: 0.9rem;
-            color: var(--slate);
-        }
-
-        /* Form Elements */
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
-
-        .form-label {
-            display: block;
-            font-weight: 600;
-            color: var(--midnight);
-            margin-bottom: 0.5rem;
-            font-size: 0.95rem;
-        }
-
-        .form-input,
-        .form-textarea,
-        .form-select {
+        /* ── Main Content ────────────────────────────────── */
+        .content {
+            flex: 1;
+            padding: 20px;
+            max-width: 1160px;
             width: 100%;
-            padding: 0.875rem 1rem;
-            border: 2px solid var(--sand);
+            margin: 0 auto;
+            padding-bottom: 90px; /* space for bottom nav */
+        }
+
+        /* ── Flash Messages ──────────────────────────────── */
+        .flash-wrap { max-width: 1160px; margin: 0 auto; padding: 14px 20px 0; }
+        .flash-message {
+            padding: 11px 16px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex; align-items: center; gap: 10px;
+            font-size: 13px; font-weight: 600;
+            animation: fadeUp .35s ease;
+        }
+        .flash-message.success { background: rgba(107,207,188,.12); border: 1.5px solid #6bcfbc; color: #3a8e7e; }
+        .flash-message.error   { background: rgba(245,87,108,.1); border: 1.5px solid var(--coral); color: var(--coral); }
+        .flash-message.info    { background: rgba(77,150,255,.1); border: 1.5px solid #4d96ff; color: #2d6bc4; }
+        .flash-close { margin-left: auto; background: none; border: none; font-size: 16px; cursor: pointer; opacity: .5; }
+        .flash-close:hover { opacity: 1; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(-8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Bottom Navigation ───────────────────────────── */
+        .ww-bottom-nav {
+            background: rgba(255,255,255,.98);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 8px;
+            box-shadow: 0 -4px 12px rgba(0,0,0,.05);
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            z-index: 999;
+        }
+
+        @media (min-width: 769px) {
+            .ww-bottom-nav { display: none !important; }
+            .content { padding-bottom: 20px; } /* remove bottom nav spacing on desktop */
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 10px; font-weight: 700;
+            cursor: pointer;
+            transition: color .18s;
+        }
+        .nav-item.active { color: #667eea; }
+        .nav-item .ni { font-size: 22px; line-height: 1; }
+        .nav-item img { width: 24px; height: 24px; border-radius: 50%; display: block; }
+
+        /* ── Shared Card Base ──────────────────────────────── */
+        .card {
+            background: #fff;
+            border: 1px solid var(--border-light);
             border-radius: 12px;
-            font-family: 'DM Sans', sans-serif;
-            font-size: 1rem;
-            color: var(--charcoal);
-            background: white;
-            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
         }
 
-        .form-input:focus,
-        .form-textarea:focus,
-        .form-select:focus {
-            outline: none;
-            border-color: var(--ocean);
-            box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.1);
+        /* ── Tags ────────────────────────────────────────── */
+        .tag {
+            padding: 4px 11px; border-radius: 16px;
+            font-size: 12px; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 4px;
         }
+        .tag.love       { background: rgba(255,107,157,.15); color: var(--love); }
+        .tag.happy      { background: rgba(255,201,60,.15);  color: #e6a800; }
+        .tag.confession { background: rgba(166,133,226,.15); color: var(--confession); }
+        .tag.funny      { background: rgba(255,171,115,.15); color: #ff8c42; }
+        .tag.general    { background: rgba(107,207,188,.15); color: var(--general); }
+        .tag.work       { background: rgba(77,150,255,.15);  color: var(--work); }
 
-        .form-textarea {
-            resize: vertical;
-            min-height: 120px;
+        /* ── Spinner (for redirect pages) ────────────────── */
+        .spinner {
+            width: 44px; height: 44px;
+            border: 3px solid var(--border-light);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
         }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Legacy class shims (keeps old templates working) ── */
+        /* DM Serif Display was used in old card titles */
+        .card-title { font-size: 20px; font-weight: 800; color: var(--text-dark); margin-bottom: 10px; }
+        .page-title { font-size: clamp(1.6rem,4vw,2.4rem); font-weight: 800; color: var(--text-dark); margin-bottom: 6px; }
+        .page-subtitle { font-size: 14px; color: var(--text-light); margin-bottom: 20px; }
+
+        /* Form elements */
+        .form-group { margin-bottom: 14px; }
+        .form-label { display: block; font-size: 13px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px; }
+        .form-input, .form-textarea, .form-select {
+            width: 100%; padding: 10px 14px;
+            background: var(--bg-light); border: 1.5px solid var(--border-light);
+            border-radius: 9px; font-size: 14px; font-family: inherit;
+            color: var(--text-dark); outline: none; transition: all .18s;
+        }
+        .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: #667eea; background: #fff; }
+        .form-textarea { resize: vertical; min-height: 100px; }
 
         /* Buttons */
         .btn {
-            padding: 0.875rem 2rem;
-            border: 2px solid var(--midnight);
-            background: var(--midnight);
-            color: white;
-            border-radius: 50px;
-            cursor: pointer;
-            font-family: 'DM Sans', sans-serif;
-            font-weight: 600;
-            font-size: 1rem;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px; font-weight: 700;
+            font-family: inherit; cursor: pointer;
+            transition: all .18s; text-decoration: none;
+            display: inline-block; border: none;
         }
+        .btn-primary { background: var(--gradient-1); color: #fff; box-shadow: 0 4px 14px rgba(102,126,234,.35); }
+        .btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+        .btn-secondary { background: rgba(245,87,108,.1); color: var(--coral); border: 2px solid rgba(245,87,108,.35); }
+        .btn-secondary:hover { background: rgba(245,87,108,.18); }
+        .btn-outline { background: #fff; color: #667eea; border: 2px solid #667eea; }
+        .btn-outline:hover { background: rgba(102,126,234,.06); }
 
-        .btn:hover {
-            background: var(--charcoal);
-            border-color: var(--charcoal);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px var(--shadow);
-        }
-
-        .btn-primary {
-            background: var(--ocean);
-            border-color: var(--ocean);
-        }
-
-        .btn-primary:hover {
-            background: #3db8af;
-            border-color: #3db8af;
-        }
-
-        .btn-secondary {
-            background: var(--coral);
-            border-color: var(--coral);
-        }
-
-        .btn-secondary:hover {
-            background: #ff5252;
-            border-color: #ff5252;
-        }
-
-        .btn-outline {
-            background: transparent;
-            color: var(--midnight);
-        }
-
-        .btn-outline:hover {
-            background: var(--midnight);
-            color: white;
-        }
-
-        /* Flash Messages */
-        .flash-message {
-            padding: 1rem 1.5rem;
-            border-radius: 12px;
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            animation: slideDown 0.4s ease;
-            box-shadow: 0 4px 12px var(--shadow);
-        }
-
-        .flash-message.success {
-            background: rgba(78, 205, 196, 0.15);
-            border: 2px solid var(--ocean);
-            color: var(--midnight);
-        }
-
-        .flash-message.error {
-            background: rgba(255, 107, 107, 0.15);
-            border: 2px solid var(--coral);
-            color: var(--midnight);
-        }
-
-        .flash-message.info {
-            background: rgba(255, 217, 61, 0.15);
-            border: 2px solid var(--gold);
-            color: var(--midnight);
-        }
-
-        /* Footer */
-        .footer {
-            background: var(--charcoal);
-            color: var(--cream);
-            padding: 1rem 0;
-            margin-top: auto;
-            border-top: 3px solid var(--ocean);
-            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
-        }
-
-        .footer-content {
-            max-width: 1400px;
-            width: 95%;
-            margin: 0 auto;
-            padding: 0 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-
-        .footer-left {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.9rem;
-            opacity: 0.9;
-        }
-
-        .footer-links {
-            display: flex;
-            gap: 1.5rem;
-            align-items: center;
-        }
-
-        .footer-links a {
-            color: var(--cream);
-            text-decoration: none;
-            font-size: 0.85rem;
-            opacity: 0.85;
-            transition: all 0.2s ease;
-            white-space: nowrap;
-        }
-
-        .footer-links a:hover {
-            opacity: 1;
-            color: var(--ocean);
-            transform: translateY(-1px);
-        }
-
-        .footer-social {
-            display: flex;
-            gap: 0.75rem;
-        }
-
-        .footer-social a {
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(78, 205, 196, 0.15);
-            border-radius: 50%;
-            color: var(--cream);
-            text-decoration: none;
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
-        }
-
-        .footer-social a:hover {
-            background: var(--ocean);
-            transform: translateY(-2px) scale(1.1);
-            box-shadow: 0 4px 12px rgba(78, 205, 196, 0.4);
-        }
-
-        /* Category Tags */
+        /* Category tags (admin uses these) */
         .category-tag {
-            display: inline-block;
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            border: 2px solid;
-            transition: all 0.3s ease;
+            display: inline-block; padding: 3px 10px; border-radius: 10px;
+            font-size: 11px; font-weight: 800;
+            background: rgba(107,207,188,.15); color: var(--general);
+            letter-spacing: .04em;
         }
+        .category-tag.general { background: rgba(107,207,188,.15); color: var(--general); }
 
-        .category-tag.general {
-            background: rgba(78, 205, 196, 0.15);
-            border-color: var(--ocean);
-            color: var(--midnight);
-        }
-
-        .category-tag.love {
-            background: rgba(255, 107, 107, 0.15);
-            border-color: var(--coral);
-            color: var(--midnight);
-        }
-
-        .category-tag.confession {
-            background: rgba(30, 58, 95, 0.15);
-            border-color: var(--midnight);
-            color: var(--midnight);
-        }
-
-        .category-tag.funny {
-            background: rgba(255, 217, 61, 0.15);
-            border-color: var(--gold);
-            color: var(--charcoal);
-        }
-
-        .category-tag.sad {
-            background: rgba(45, 45, 45, 0.15);
-            border-color: var(--slate);
-            color: var(--charcoal);
-        }
-
-        .category-tag.work {
-            background: rgba(78, 205, 196, 0.15);
-            border-color: var(--ocean);
-            color: var(--midnight);
-        }
-
-        /* Animations */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        /* Mobile Bottom Navigation */
-        .mobile-bottom-nav {
-            display: none;
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: linear-gradient(to top, var(--charcoal), #242424);
-            border-top: 2px solid var(--ocean);
-            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25);
-            z-index: 1000;
-            padding: 0.4rem 0 0.5rem;
-            backdrop-filter: blur(10px);
-        }
-
-        .mobile-bottom-nav-items {
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            max-width: 500px;
-            margin: 0 auto;
-            padding: 0 0.5rem;
-        }
-
-        .mobile-nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 0.15rem;
-            padding: 0.35rem 0.5rem;
-            color: rgba(248, 245, 240, 0.7);
-            text-decoration: none;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            border-radius: 12px;
-            min-width: 55px;
-            position: relative;
-        }
-
-        .mobile-nav-item::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%) scaleX(0);
-            width: 30px;
-            height: 3px;
-            background: var(--ocean);
-            border-radius: 0 0 3px 3px;
-            transition: transform 0.3s ease;
-        }
-
-        .mobile-nav-item:active {
-            transform: scale(0.95);
-        }
-
-        .mobile-nav-item.active {
-            color: var(--ocean);
-        }
-
-        .mobile-nav-item.active::before {
-            transform: translateX(-50%) scaleX(1);
-        }
-
-        .mobile-nav-item:hover {
-            background: rgba(78, 205, 196, 0.1);
-            color: var(--ocean);
-        }
-
-        .mobile-nav-item .icon {
-            font-size: 1.3rem;
-            transition: transform 0.3s ease;
-        }
-
-        .mobile-nav-item.active .icon {
-            transform: scale(1.1);
-        }
-
-        .mobile-nav-item .label {
-            font-size: 0.65rem;
-            font-weight: 600;
-            letter-spacing: 0.3px;
-            text-transform: uppercase;
-        }
-
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            .nav-links {
-                display: none;
-            }
-
-            .hamburger {
-                display: none;
-            }
-
-            .mobile-bottom-nav {
-                display: block;
-            }
-
-            .content {
-                padding: 0 1rem;
-                margin-bottom: 70px; /* Space for compact bottom nav */
-            }
-
-            .page-title {
-                font-size: 2rem;
-            }
-
-            .card {
-                padding: 1rem;
-            }
-
-            .card-title {
-                font-size: 1.25rem;
-            }
-
-            .footer {
-                padding-bottom: 70px; /* Space for bottom nav */
-            }
-
-            .footer-content {
-                flex-direction: column;
-                text-align: center;
-                gap: 0.75rem;
-            }
-
-            .footer-links {
-                flex-wrap: wrap;
-                justify-content: center;
-                gap: 1rem;
-            }
-
-            .footer-social {
-                order: -1;
-            }
-
-            .fab {
-                bottom: 75px; /* Above bottom nav */
-            }
-        }
-
-        /* Loading Spinner */
-        .loading {
-            text-align: center;
-            padding: 2rem;
-            color: var(--slate);
-        }
-
-        .spinner {
-            display: inline-block;
-            width: 40px;
-            height: 40px;
-            border: 4px solid rgba(78, 205, 196, 0.2);
-            border-top-color: var(--ocean);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        /* Floating Action Button (Mobile) */
-        .fab {
-            position: fixed;
-            bottom: 2rem;
-            right: 2rem;
-            width: 60px;
-            height: 60px;
-            background: var(--ocean);
-            color: white;
-            border-radius: 50%;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            box-shadow: 0 4px 20px rgba(78, 205, 196, 0.4);
-            cursor: pointer;
-            transition: all 0.3s ease;
-            z-index: 999;
-            text-decoration: none;
-        }
-
-        .fab:hover {
-            transform: scale(1.1);
-            box-shadow: 0 6px 30px rgba(78, 205, 196, 0.6);
-        }
-
-        @media (max-width: 768px) {
-            .fab {
-                display: flex;
-            }
-        }
+        /* Loading spinner (legacy class) */
+        .loading { text-align: center; padding: 2rem; color: var(--text-light); }
 
         {% block extra_styles %}{% endblock %}
     </style>
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="nav-bar">
-        <div class="logo">
-            <span>🎭</span>
-            <span>Secret Platform</span>
-        </div>
-        <div class="nav-links">
-            <a href="{{ url_for('home') }}" class="nav-btn">🏠 Home</a>
-            <a href="{{ url_for('trending') }}" class="nav-btn">🔥 Trending</a>
-            <a href="{{ url_for('submit_secret') }}" class="nav-btn">➕ Submit</a>
+
+    <!-- ── Top Header ── -->
+    <header class="ww-header">
+        <a href="{{ url_for('home') }}" class="ww-logo">
+            <span>💬</span><span>Wall of Whispers</span>
+        </a>
+
+        <div class="ww-nav-actions">
+            <!-- Desktop links -->
+            <div class="nav-links-desktop">
+                <a href="{{ url_for('home') }}" class="nav-pill">🏠 Home</a>
+                <a href="{{ url_for('trending') }}" class="nav-pill">🔥 Trending</a>
+                <a href="{{ url_for('submit_secret') }}" class="nav-pill">➕ Submit</a>
+                {% if session.get('user') %}
+                    
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-pill">Login</a>
+                    <a href="{{ url_for('signup') }}" class="nav-pill primary">Sign Up</a>
+                {% endif %}
+            </div>
+
             {% if session.get('user') %}
-                <div class="user-badge">
-                    <span>👤</span>
-                    <span>{{ session['user'] }}</span>
+                <!-- Notification bell -->
+                <div class="notif-wrapper" id="notifWrapper">
+                    <button class="icon-btn" id="notifBellBtn" onclick="toggleNotifPanel(event)" title="Notifications" aria-label="Notifications">
+                        🔔
+                        <span class="notif-badge hidden" id="notifBadge">0</span>
+                    </button>
+                    <!-- Dropdown panel -->
+                    <div class="notif-panel" id="notifPanel">
+                        <div class="notif-panel-header">
+                            <span class="notif-panel-title">🔔 Notifications</span>
+                            <button class="notif-mark-all" onclick="markAllRead()">Mark all read</button>
+                        </div>
+                        <div class="notif-list" id="notifList">
+                            <div class="notif-empty">
+                                <div class="notif-empty-icon">🔕</div>
+                                <p>Loading…</p>
+                            </div>
+                        </div>
+                        <div class="notif-panel-footer">
+                            <a href="{{ url_for('notifications_page') }}">View all notifications</a>
+                        </div>
+                    </div>
                 </div>
-                <a href="{{ url_for('profile') }}" class="nav-btn primary">Profile</a>
-                <a href="{{ url_for('logout') }}" class="nav-btn secondary">Logout</a>
+
+                <!-- Avatar -->
+                <a href="{{ url_for('profile') }}">
+                    <img src="{{ avatar_url(session['user']) }}" class="avatar-btn" alt="avatar">
+                </a>
             {% else %}
-                <a href="{{ url_for('login') }}" class="nav-btn">Login</a>
-                <a href="{{ url_for('signup') }}" class="nav-btn primary">Sign Up</a>
+                <a href="{{ url_for('login') }}" class="icon-btn" title="Login">🔐</a>
             {% endif %}
         </div>
-        <div class="hamburger" onclick="toggleMobileMenu()">
-            <span></span>
-            <span></span>
-            <span></span>
-        </div>
-    </nav>
+    </header>
 
-    <!-- Mobile Menu Overlay -->
-    <div class="mobile-menu-overlay" id="mobileMenuOverlay" onclick="closeMobileMenu()"></div>
-
-    <!-- Mobile Menu -->
-    <div class="mobile-menu" id="mobileMenu">
-        <div class="mobile-menu-header">
-            <div class="logo">
-                <span>🎭</span>
-                <span>Secret Platform</span>
-            </div>
-            <button class="close-menu" onclick="closeMobileMenu()">×</button>
-        </div>
-        <div style="padding: 1rem;">
-            <a href="{{ url_for('home') }}" class="nav-btn" style="display: block; margin: 0.75rem 0; text-align: center;">🏠 Home</a>
-            <a href="{{ url_for('trending') }}" class="nav-btn" style="display: block; margin: 0.75rem 0; text-align: center;">🔥 Trending</a>
-            <a href="{{ url_for('submit_secret') }}" class="nav-btn" style="display: block; margin: 0.75rem 0; text-align: center;">➕ Submit</a>
-            {% if session.get('user') %}
-            <div class="user-badge" style="justify-content: center; margin: 1rem 0;">
-                <span>👤</span>
-                <span>{{ session['user'] }}</span>
-            </div>
-            <a href="{{ url_for('profile') }}" class="nav-btn primary" style="display: block; margin: 0.75rem 0; text-align: center;">Profile</a>
-            <a href="{{ url_for('logout') }}" class="nav-btn secondary" style="display: block; margin: 0.75rem 0; text-align: center;">Logout</a>
-            {% else %}
-            <a href="{{ url_for('login') }}" class="nav-btn" style="display: block; margin: 0.75rem 0; text-align: center;">Login</a>
-            <a href="{{ url_for('signup') }}" class="nav-btn primary" style="display: block; margin: 0.75rem 0; text-align: center;">Sign Up</a>
-            {% endif %}
-        </div>
-    </div>
-
-    <!-- Flash Messages -->
+    <!-- ── Flash Messages ── -->
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
-            <div class="content" style="margin-top: 2rem; margin-bottom: 0;">
+            <div class="flash-wrap">
                 {% for category, message in messages %}
                     <div class="flash-message {{ category }}">
-                        <span style="font-size: 1.5rem;">
-                            {% if category == 'error' %}❌
-                            {% elif category == 'success' %}✅
-                            {% else %}ℹ️{% endif %}
-                        </span>
-                        <span style="flex: 1; font-weight: 500;">{{ message }}</span>
-                        <button onclick="this.parentElement.remove()" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: inherit;">×</button>
+                        <span>{% if category == 'error' %}❌{% elif category == 'success' %}✅{% else %}ℹ️{% endif %}</span>
+                        <span style="flex:1;">{{ message }}</span>
+                        <button class="flash-close" onclick="this.parentElement.remove()">×</button>
                     </div>
                 {% endfor %}
             </div>
         {% endif %}
     {% endwith %}
 
-    <!-- Main Content -->
+    <!-- ── Main Content ── -->
     <main class="content">
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Floating Action Button (Mobile) -->
-    {% if session.get('user') %}
-    <a href="{{ url_for('submit_secret') }}" class="fab">
-        <span>➕</span>
-    </a>
-    {% endif %}
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-content">
-            <div class="footer-left">
-                <span>🎭</span>
-                <span>© 2026 Secret Platform</span>
-            </div>
-            <!-- <div class="footer-links">
-                <a href="{{ url_for('home') }}">Home</a>
-                <a href="{{ url_for('trending') }}">Trending</a>
-                <a href="{{ url_for('submit_secret') }}">Submit</a>
-            </div>
-            <div class="footer-social">
-                <a href="#" title="Twitter">🐦</a>
-                <a href="#" title="Instagram">📷</a>
-                <a href="#" title="Discord">💬</a>
-            </div> -->
-        </div>
-    </footer>
-
-    <!-- Mobile Bottom Navigation -->
-    <nav class="mobile-bottom-nav">
-        <div class="mobile-bottom-nav-items">
-            <a href="{{ url_for('home') }}" class="mobile-nav-item">
-                <span class="icon">🏠</span>
-                <span class="label">Home</span>
-            </a>
-            <a href="{{ url_for('trending') }}" class="mobile-nav-item">
-                <span class="icon">🔥</span>
-                <span class="label">Trending</span>
-            </a>
-            <a href="{{ url_for('submit_secret') }}" class="mobile-nav-item">
-                <span class="icon">➕</span>
-                <span class="label">Submit</span>
-            </a>
-            {% if session.get('user') %}
-            <a href="{{ url_for('profile') }}" class="mobile-nav-item">
-                <span class="icon">👤</span>
-                <span class="label">Profile</span>
-            </a>
-            {% else %}
-            <a href="{{ url_for('login') }}" class="mobile-nav-item">
-                <span class="icon">🔐</span>
-                <span class="label">Login</span>
-            </a>
-            {% endif %}
-        </div>
+    <!-- ── Bottom Navigation ── -->
+    <nav class="ww-bottom-nav">
+        <a href="{{ url_for('home') }}" class="nav-item" id="nav-home">
+            <span class="ni">🏠</span>Home
+        </a>
+        <a href="{{ url_for('trending') }}" class="nav-item" id="nav-trending">
+            <span class="ni">🔥</span>Trending
+        </a>
+        <a href="{{ url_for('submit_secret') }}" class="nav-item" id="nav-submit">
+            <span class="ni">➕</span>Create
+        </a>
+        {% if session.get('user') %}
+        <a href="{{ url_for('notifications_page') }}" class="nav-item" id="nav-notifs" style="position:relative;">
+            <span class="ni" style="position:relative;display:inline-flex;">
+                🔔
+                <span class="mobile-notif-badge hidden" id="mobileNotifBadge">0</span>
+            </span>Alerts
+        </a>
+        <a href="{{ url_for('profile') }}" class="nav-item" id="nav-profile">
+            <img src="{{ avatar_url(session['user']) }}" alt="avatar">Profile
+        </a>
+        {% else %}
+        <a href="{{ url_for('login') }}" class="nav-item" id="nav-login">
+            <span class="ni">🔐</span>Login
+        </a>
+        <a href="{{ url_for('signup') }}" class="nav-item" id="nav-signup">
+            <span class="ni">✨</span>Sign Up
+        </a>
+        {% endif %}
     </nav>
 
     <script>
-        function toggleMobileMenu() {
-            const menu = document.getElementById('mobileMenu');
-            const overlay = document.getElementById('mobileMenuOverlay');
-            menu.classList.toggle('active');
-            overlay.classList.toggle('active');
-            
-            // Prevent body scroll when menu is open
-            if (menu.classList.contains('active')) {
-                document.body.style.overflow = 'hidden';
-            } else {
-                document.body.style.overflow = '';
+        // ── Active nav item ──────────────────────────────────────────
+        (function() {
+            const path = window.location.pathname;
+            const map = {
+                '/': 'nav-home',
+                '/trending': 'nav-trending',
+                '/submit': 'nav-submit',
+                '/notifications': 'nav-notifs',
+                '/profile': 'nav-profile',
+                '/login': 'nav-login',
+                '/signup': 'nav-signup',
+            };
+            let matched = null;
+            for (const [route, id] of Object.entries(map)) {
+                if (path === route || (route !== '/' && path.startsWith(route))) {
+                    matched = id; break;
+                }
+            }
+            if (matched) {
+                const el = document.getElementById(matched);
+                if (el) el.classList.add('active');
+            }
+        })();
+    </script>
+
+    {% if session.get('user') %}
+    <script>
+    /* ── Notification System ── */
+    (function() {
+        const POLL_MS = 30000;
+        let panelOpen = false;
+
+        function el(id) { return document.getElementById(id); }
+
+        function timeAgo(iso) {
+            const secs = Math.floor((Date.now() - new Date(iso.replace(' ','T')+'Z')) / 1000);
+            if (secs < 60)    return 'just now';
+            if (secs < 3600)  return Math.floor(secs/60) + 'm ago';
+            if (secs < 86400) return Math.floor(secs/3600) + 'h ago';
+            return Math.floor(secs/86400) + 'd ago';
+        }
+
+        function iconFor(type) {
+            return { like:'❤️', comment:'💬', reply:'↩️', reaction:'😲' }[type] || '🔔';
+        }
+
+        function escHtml(s) {
+            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        }
+
+        function renderList(items) {
+            const list = el('notifList');
+            if (!list) return;
+            if (!items || !items.length) {
+                list.innerHTML = '<div class="notif-empty"><div class="notif-empty-icon">🔕</div><p>You\'re all caught up!</p></div>';
+                return;
+            }
+            list.innerHTML = items.map(n => `
+                <a class="notif-item ${n.read ? '' : 'unread'}"
+                   href="${n.link || '#'}"
+                   onclick="markOneRead(event,${n.id})">
+                    <div class="notif-icon ${n.type}">${iconFor(n.type)}</div>
+                    <div class="notif-body">
+                        <div class="notif-text">${escHtml(n.message)}</div>
+                        ${n.secret_title ? `<div class="notif-secret">📝 ${escHtml(n.secret_title)}</div>` : ''}
+                        <div class="notif-time">${timeAgo(n.created_at)}</div>
+                    </div>
+                </a>`).join('');
+        }
+
+        function updateBadge(count) {
+            const b  = el('notifBadge');
+            const mb = el('mobileNotifBadge');
+            const btn = el('notifBellBtn');
+            [b, mb].forEach(badge => {
+                if (!badge) return;
+                if (count > 0) { badge.textContent = count > 99 ? '99+' : count; badge.classList.remove('hidden'); }
+                else badge.classList.add('hidden');
+            });
+            if (btn && count > 0) {
+                btn.classList.add('ringing');
+                setTimeout(() => btn.classList.remove('ringing'), 700);
             }
         }
 
-        function closeMobileMenu() {
-            const menu = document.getElementById('mobileMenu');
-            const overlay = document.getElementById('mobileMenuOverlay');
-            menu.classList.remove('active');
-            overlay.classList.remove('active');
-            document.body.style.overflow = '';
+        async function fetchNotifs() {
+            try {
+                const r = await fetch('/api/notifications?limit=15', { credentials:'same-origin' });
+                if (!r.ok) return;
+                const data = await r.json();
+                updateBadge(data.unread_count || 0);
+                if (panelOpen) renderList(data.notifications);
+            } catch(e) {}
         }
 
-        // Close mobile menu when clicking a link
-        document.addEventListener('DOMContentLoaded', function() {
-            const menuLinks = document.querySelectorAll('.mobile-menu a');
-            menuLinks.forEach(link => {
-                link.addEventListener('click', closeMobileMenu);
-            });
+        window.toggleNotifPanel = function(e) {
+            if (e) e.stopPropagation();
+            const panel = el('notifPanel');
+            if (!panel) return;
+            panelOpen = !panelOpen;
+            panel.classList.toggle('open', panelOpen);
+            if (panelOpen) fetchNotifs();
+        };
 
-            // Highlight active page in mobile bottom nav
-            const currentPath = window.location.pathname;
-            const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
-            mobileNavItems.forEach(item => {
-                const href = item.getAttribute('href');
-                if (href && (currentPath === href || (currentPath === '/' && href.includes('home')))) {
-                    item.classList.add('active');
-                }
-            });
+        window.markAllRead = async function() {
+            try { await fetch('/api/notifications/mark-all-read', { method:'POST', credentials:'same-origin' }); } catch(e){}
+            updateBadge(0);
+            document.querySelectorAll('.notif-item.unread').forEach(i => i.classList.remove('unread'));
+        };
+
+        window.markOneRead = async function(e, id) {
+            try { await fetch(`/api/notifications/${id}/read`, { method:'POST', credentials:'same-origin' }); } catch(e){}
+            const b = el('notifBadge');
+            if (b && !b.classList.contains('hidden')) updateBadge(Math.max(0,(parseInt(b.textContent)||0)-1));
+        };
+
+        document.addEventListener('click', function(e) {
+            const panel = el('notifPanel');
+            if (!panel || !panelOpen) return;
+            const wrap = el('notifWrapper');
+            if (wrap && wrap.contains(e.target)) return;
+            panelOpen = false;
+            panel.classList.remove('open');
         });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            fetchNotifs();
+            setInterval(fetchNotifs, POLL_MS);
+        });
+    })();
     </script>
+    {% endif %}
 
     {% block extra_scripts %}{% endblock %}
 </body>

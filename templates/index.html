@@ -1,202 +1,618 @@
 {% extends "base.html" %}
 
-{% block title %}Home - Secret Platform{% endblock %}
+{% block title %}Home · Wall of Whispers{% endblock %}
+
+{% block extra_styles %}
+:root {
+  --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  --ww-love: #ff6b9d;
+  --ww-confession: #a685e2;
+  --ww-funny: #ffab73;
+  --ww-general: #6bcfbc;
+  --ww-work: #4d96ff;
+  --ww-happy: #ffc93c;
+  --border-light: #e2e8f0;
+  --bg-light: #f8f9fa;
+  --text-dark: #1a1a1a;
+  --text-medium: #4a5568;
+  --text-light: #718096;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,.12);
+}
+
+/* ── Page wrapper ── */
+.ww-home-wrap {
+  animation: fadeUp .5s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── Filter pills ── */
+.filter-section {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+  scrollbar-width: none;
+  margin-bottom: 4px;
+}
+.filter-section::-webkit-scrollbar { display: none; }
+
+.filter-pill {
+  padding: 6px 13px;
+  background: #fff;
+  border: 1.5px solid var(--border-light);
+  border-radius: 24px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-medium);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .2s;
+  flex-shrink: 0;
+  font-family: inherit;
+}
+.filter-pill:hover { border-color: #667eea; color: #667eea; }
+.filter-pill.active {
+  background: var(--gradient-1);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(102,126,234,.35);
+}
+
+/* ── Active filters bar ── */
+#active-filters {
+  display: none;
+  margin-bottom: 14px;
+  animation: slideDown .3s ease;
+}
+@keyframes slideDown {
+  from { opacity:0; transform:translateY(-8px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.clear-filters-btn {
+  background: var(--gradient-2);
+  color: white;
+  border: none;
+  padding: 5px 13px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 12px;
+  font-family: inherit;
+  transition: opacity .18s;
+}
+.clear-filters-btn:hover { opacity: .9; }
+
+/* ── Following pill — distinct style ── */
+.following-pill {
+  border-color: #764ba2;
+  color: #764ba2;
+}
+.following-pill:hover { border-color: #764ba2; color: #764ba2; background: rgba(118,75,162,.08); }
+.following-pill.active {
+  background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(118,75,162,.35);
+}
+
+/* ── Post card ── */
+.post-card {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: all .3s;
+  margin-bottom: 10px;
+  animation: fadeUp .4s ease both;
+}
+.post-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+
+.post-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px 0;
+}
+.post-user { display: flex; align-items: center; gap: 10px; }
+.post-avatar { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border-light); object-fit: cover; }
+.post-username { font-weight: 700; font-size: 13px; display: block; color: var(--text-dark); }
+.post-time { font-size: 11px; color: var(--text-light); }
+.post-menu { font-size: 20px; cursor: pointer; padding: 4px; color: var(--text-light); }
+
+.post-content { padding: 8px 14px 10px; }
+.post-title { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px; line-height: 1.4; }
+.post-text  { font-size: 13px; color: var(--text-medium); line-height: 1.6; margin-bottom: 9px; }
+.post-tags  { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.ww-tag {
+  padding: 4px 11px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ww-tag.love       { background: rgba(255,107,157,.15); color: var(--ww-love); }
+.ww-tag.happy      { background: rgba(255,201,60,.15);  color: #e6a800; }
+.ww-tag.confession { background: rgba(166,133,226,.15); color: var(--ww-confession); }
+.ww-tag.funny      { background: rgba(255,171,115,.15); color: #ff8c42; }
+.ww-tag.general    { background: rgba(107,207,188,.15); color: var(--ww-general); }
+.ww-tag.work       { background: rgba(77,150,255,.15);  color: var(--ww-work); }
+.ww-tag.mood       { background: linear-gradient(135deg,rgba(245,87,108,.12),rgba(240,147,251,.12)); color: #f5576c; border: 1.5px solid rgba(245,87,108,.25); }
+
+/* Credits badge — top-right of card header */
+.credits-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  background: linear-gradient(135deg, rgba(102,126,234,.12), rgba(118,75,162,.12));
+  border: 1.5px solid rgba(102,126,234,.25);
+  color: #667eea;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.post-actions {
+  padding: 4px 8px 10px;
+  display: flex;
+  justify-content: space-around;
+  border-top: 1px solid var(--bg-light);
+}
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-medium);
+  cursor: pointer;
+  transition: all .18s;
+  font-family: inherit;
+}
+.action-btn:hover { background: var(--bg-light); }
+.action-btn .emoji { font-size: 18px; }
+.action-btn.liked { color: var(--ww-love); }
+
+/* ── Post type badge ── */
+.post-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1.5px solid;
+  white-space: nowrap;
+}
+.pt-confession  { background: rgba(166,133,226,.15); border-color: var(--ww-confession); color: var(--ww-confession); }
+.pt-question    { background: rgba(77,150,255,.12);  border-color: var(--ww-work);       color: var(--ww-work); }
+.pt-rant        { background: rgba(245,87,108,.12);  border-color: #f5576c;              color: #f5576c; }
+.pt-story       { background: rgba(255,201,60,.15);  border-color: var(--ww-happy);      color: #e6a800; }
+.pt-advice      { background: rgba(107,207,188,.12); border-color: var(--ww-general);    color: var(--ww-general); }
+.pt-hot-take    { background: rgba(255,107,157,.12); border-color: var(--ww-love);       color: var(--ww-love); }
+.pt-gratitude   { background: rgba(107,207,188,.12); border-color: var(--ww-general);    color: var(--ww-general); }
+.pt-humor       { background: rgba(255,171,115,.15); border-color: #ff8c42;              color: #ff8c42; }
+.pt-venting     { background: rgba(166,133,226,.1);  border-color: var(--ww-confession); color: var(--ww-confession); }
+.pt-update      { background: rgba(77,150,255,.1);   border-color: var(--ww-work);       color: var(--ww-work); }
+.pt-default     { background: rgba(107,207,188,.12); border-color: var(--ww-general);    color: var(--ww-general); }
+
+/* ── Hashtag pill ── */
+.hashtag-pill {
+  padding: 3px 10px;
+  background: rgba(102,126,234,.1);
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #667eea;
+  cursor: pointer;
+}
+.hashtag-pill:hover { background: rgba(102,126,234,.2); }
+
+
+
+/* ── Sensitive wrapper ── */
+.sens-wrap { position: relative; }
+.sens-blurred { filter: blur(6px); pointer-events: none; user-select: none; }
+.sens-overlay {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 6px; background: rgba(255,255,255,.55);
+  backdrop-filter: blur(2px);
+  border-radius: 10px;
+}
+.sens-reveal-btn {
+  padding: 7px 20px;
+  background: var(--gradient-1);
+  color: #fff; border: none;
+  border-radius: 20px; font-size: 13px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+}
+
+/* ── Feed badges ── */
+.feed-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 8px; border-radius: 8px;
+  font-size: 11px; font-weight: 700;
+  border: 1.5px solid;
+}
+.badge-photo { background:rgba(107,207,188,.12); border-color:var(--ww-general); color:var(--ww-general); }
+.badge-video { background:rgba(77,150,255,.1);   border-color:var(--ww-work);    color:var(--ww-work); }
+.badge-audio { background:rgba(255,201,60,.18);  border-color:var(--ww-happy);   color:#7a5c00; }
+.badge-nocmt { background:rgba(245,87,108,.1);   border-color:#f5576c;           color:#f5576c; }
+.badge-sens  { background:rgba(255,140,0,.1);    border-color:#ff8c00;           color:#7a3800; }
+
+/* ── Filter tag (active filter) ── */
+.filter-tag-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 12px; border-radius: 20px;
+  background: rgba(102,126,234,.1); border: 1.5px solid rgba(102,126,234,.3);
+  font-size: 12px; font-weight: 700; color: #667eea;
+}
+.filter-tag-chip button {
+  background: none; border: none; cursor: pointer;
+  font-size: 14px; color: #667eea; padding: 0; line-height: 1;
+}
+
+/* ── Loading / End states ── */
+.ww-loading {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 2rem; gap: 12px; color: var(--text-light);
+}
+.ww-spinner {
+  width: 36px; height: 36px;
+  border: 3px solid var(--border-light);
+  border-top-color: #667eea;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.ww-end-card, .ww-no-results {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+}
+.ww-end-card .big-emoji { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+.ww-end-card h3 { font-size: 16px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px; }
+.ww-end-card p  { font-size: 13px; color: var(--text-light); }
+
+@keyframes slideInDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+{% endblock %}
 
 {% block content %}
-<div style="animation: fadeInUp 0.6s ease;">
-    <h2 class="page-title">Discover Secrets</h2>
-    <p class="page-subtitle">Explore anonymous thoughts and confessions from the community</p>
+<div class="ww-home-wrap">
 
-    <!-- Category Filter Card -->
-    <div class="card" style="border-left-color: var(--gold); margin-bottom: 2rem;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
-            <label for="category" style="font-weight: 600; color: var(--midnight); display: flex; align-items: center; gap: 0.5rem;">
-                <span style="font-size: 1.25rem;">🔍</span>
-                <span>Filter by Category</span>
-            </label>
-            <select id="category" class="form-select" style="max-width: 300px;">
-                <option value="">All Categories</option>
-                <option value="General">🌍 General</option>
-                <option value="Love">💕 Love</option>
-                <option value="Confession">🤫 Confession</option>
-                <option value="Funny">😂 Funny</option>
-                <option value="Sad">😢 Sad</option>
-                <option value="Work">💼 Work</option>
-            </select>
-        </div>
+  <!-- Filter Sections -->
+  <div style="background:#fff;border:1px solid var(--border-light);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow-sm);margin-bottom:12px;">
+    <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--text-light);margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+      🔍 Filter by Type
+    </div>
+    <div id="type-filter-pills" class="filter-section">
+      <button class="filter-pill active" data-type="">✨ All</button>
+      <button class="filter-pill following-pill" data-type="__following__">👥 Following</button>
+      <button class="filter-pill" data-type="Confession">🤫 Confession</button>
+      <button class="filter-pill" data-type="Question">❓ Question</button>
+      <button class="filter-pill" data-type="Rant">😤 Rant</button>
+      <button class="filter-pill" data-type="Story">📖 Story</button>
+      <button class="filter-pill" data-type="Advice">💡 Advice</button>
+      <button class="filter-pill" data-type="Hot Take">🔥 Hot Take</button>
+      <button class="filter-pill" data-type="Gratitude">🙏 Gratitude</button>
+      <button class="filter-pill" data-type="Humor">😂 Humor</button>
+      <button class="filter-pill" data-type="Venting">💭 Venting</button>
+      <button class="filter-pill" data-type="Update">📢 Update</button>
     </div>
 
-    <!-- Secrets Container -->
-    <div id="secrets-container">
-        <!-- Secrets will be loaded here via JavaScript -->
+    <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--text-light);margin-top:14px;margin-bottom:8px;">#️⃣ Popular Hashtags</div>
+    <div id="popular-hashtags" style="display:flex;flex-wrap:wrap;gap:6px;">
+      <span style="color:var(--text-light);font-size:13px;">Loading...</span>
     </div>
+  </div>
 
-    <!-- Loading Indicator -->
-    <div id="loading" class="loading" style="display: none;">
-        <div class="spinner"></div>
-        <p style="margin-top: 1rem; font-weight: 500;">Loading more secrets...</p>
+  <!-- Active Filters -->
+  <div id="active-filters" style="display:none;margin-bottom:14px;animation:slideInDown .3s ease;">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+      <span style="font-size:12px;font-weight:800;color:var(--text-dark);">Active Filters:</span>
+      <div id="filter-tags" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      <button id="clear-all-filters" class="clear-filters-btn">✕ Clear All</button>
     </div>
+  </div>
 
-    <!-- End Message -->
-    <div id="end" class="card" style="text-align: center; display: none; border-left-color: var(--ocean);">
-        <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">✅</span>
-        <h3 class="card-title" style="margin: 0;">You've reached the end!</h3>
-        <p style="color: var(--slate); margin-top: 0.5rem;">No more secrets to discover right now.</p>
+  <!-- Secrets Feed -->
+  <div id="secrets-container"></div>
+
+  <!-- Loading -->
+  <div id="loading" style="display:none;">
+    <div class="ww-loading">
+      <div class="ww-spinner"></div>
+      <span style="font-weight:600;font-size:13px;">Loading more whispers...</span>
     </div>
+  </div>
+
+  <!-- End -->
+  <div id="end" class="ww-end-card" style="display:none;">
+    <span class="big-emoji">✅</span>
+    <h3>You've reached the end!</h3>
+    <p>No more whispers to discover right now.</p>
+  </div>
+
+  <!-- No Results -->
+  <div id="no-results" class="ww-no-results" style="display:none;">
+    <span class="big-emoji">🔍</span>
+    <h3>No whispers found</h3>
+    <p>Try a different filter or hashtag.</p>
+  </div>
 </div>
 
+<style>
+  @keyframes slideInDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
 <script>
-    // Timezone conversion utilities
-    function formatTimestamp(utcTimestampStr) {
-        try {
-            const utcDate = new Date(utcTimestampStr.replace(' ', 'T') + 'Z');
-            return utcDate.toLocaleString('en-US', {
-                month: 'short',
-                day: '2-digit',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: true
-            });
-        } catch (e) {
-            return utcTimestampStr;
-        }
+  function formatTimestamp(utcStr) {
+    try {
+      return new Date(utcStr.replace(' ','T')+'Z').toLocaleString('en-US',{month:'short',day:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true});
+    } catch(e) { return utcStr; }
+  }
+  function formatRelativeTime(utcStr) {
+    try {
+      const diff = Math.floor((new Date() - new Date(utcStr.replace(' ','T')+'Z')) / 1000);
+      if (diff < 60)      return 'just now';
+      if (diff < 3600)    return Math.floor(diff/60)   + ' min ago';
+      if (diff < 86400)   return Math.floor(diff/3600) + ' hr ago';
+      if (diff < 604800)  return Math.floor(diff/86400) + ' day' + (Math.floor(diff/86400)>1?'s':'') + ' ago';
+      if (diff < 2592000) return Math.floor(diff/604800) + ' wk ago';
+      return Math.floor(diff/2592000) + ' mo ago';
+    } catch(e) { return utcStr; }
+  }
+
+  const typeConfig = {
+    'Confession': { emoji:'🤫', cls:'pt-confession', border:'--ww-confession' },
+    'Question':   { emoji:'❓', cls:'pt-question',   border:'--ww-work' },
+    'Rant':       { emoji:'😤', cls:'pt-rant',        border:'--coral' },
+    'Story':      { emoji:'📖', cls:'pt-story',       border:'--ww-happy' },
+    'Advice':     { emoji:'💡', cls:'pt-advice',      border:'--ww-general' },
+    'Hot Take':   { emoji:'🔥', cls:'pt-hot-take',    border:'--ww-love' },
+    'Gratitude':  { emoji:'🙏', cls:'pt-gratitude',   border:'--ww-general' },
+    'Humor':      { emoji:'😂', cls:'pt-humor',        border:'--ww-funny' },
+    'Venting':    { emoji:'💭', cls:'pt-venting',     border:'--ww-confession' },
+    'Update':     { emoji:'📢', cls:'pt-update',      border:'--ww-work' },
+  };
+
+  let page = 1, loading = false, endReached = false;
+  let currentType = '', currentHashtag = '', currentFollowing = false;
+
+  async function loadSecrets(reset = false) {
+    if (loading || (endReached && !reset)) return;
+    if (reset) {
+      page = 1; endReached = false;
+      document.getElementById('secrets-container').innerHTML = '';
+      document.getElementById('end').style.display = 'none';
+      document.getElementById('no-results').style.display = 'none';
     }
+    loading = true;
+    document.getElementById('loading').style.display = 'block';
 
-    function formatRelativeTime(utcTimestampStr) {
-        try {
-            const utcDate = new Date(utcTimestampStr.replace(' ', 'T') + 'Z');
-            const now = new Date();
-            const diffSeconds = Math.floor((now - utcDate) / 1000);
-            
-            if (diffSeconds < 60) return "just now";
-            else if (diffSeconds < 3600) {
-                const minutes = Math.floor(diffSeconds / 60);
-                return `${minutes} minute${minutes !== 1 ? 's' : ''} ago`;
-            } else if (diffSeconds < 86400) {
-                const hours = Math.floor(diffSeconds / 3600);
-                return `${hours} hour${hours !== 1 ? 's' : ''} ago`;
-            } else if (diffSeconds < 604800) {
-                const days = Math.floor(diffSeconds / 86400);
-                return `${days} day${days !== 1 ? 's' : ''} ago`;
-            } else if (diffSeconds < 2592000) {
-                const weeks = Math.floor(diffSeconds / 604800);
-                return `${weeks} week${weeks !== 1 ? 's' : ''} ago`;
-            } else if (diffSeconds < 31536000) {
-                const months = Math.floor(diffSeconds / 2592000);
-                return `${months} month${months !== 1 ? 's' : ''} ago`;
-            } else {
-                const years = Math.floor(diffSeconds / 31536000);
-                return `${years} year${years !== 1 ? 's' : ''} ago`;
-            }
-        } catch (e) {
-            return utcTimestampStr;
-        }
-    }
+    try {
+      let url = `/secrets?page=${page}`;
+      if (currentFollowing) url += `&following=1`;
+      if (currentType)    url += `&type=${encodeURIComponent(currentType)}`;
+      if (currentHashtag) url += `&hashtag=${encodeURIComponent(currentHashtag)}`;
 
-    let page = 1;
-    let loading = false;
-    let endReached = false;
-    let currentCategory = "";
+      const res = await fetch(url);
+      const data = await res.json();
+      const container = document.getElementById('secrets-container');
 
-    async function loadSecrets(reset = false) {
-        if (loading || endReached) return;
-        loading = true;
-        document.getElementById("loading").style.display = "block";
-
-        const response = await fetch(`/secrets?page=${page}&category=${currentCategory}`);
-        const data = await response.json();
-
-        const container = document.getElementById("secrets-container");
-        if (reset) {
-            container.innerHTML = "";
-            page = 1;
-            endReached = false;
-            document.getElementById("end").style.display = "none";
-        }
-
-        if (data.secrets.length === 0) {
-            endReached = true;
-            document.getElementById("end").style.display = "block";
+      if (!data.secrets || data.secrets.length === 0) {
+        endReached = true;
+        if (page === 1) {
+          document.getElementById('no-results').style.display = 'block';
         } else {
-            data.secrets.forEach(secret => {
-                const div = document.createElement("div");
-                div.className = "card";
-                
-                const categoryColors = {
-                    'General': 'general',
-                    'Love': 'love',
-                    'Confession': 'confession',
-                    'Funny': 'funny',
-                    'Sad': 'sad',
-                    'Work': 'work'
-                };
-                
-                const categoryClass = categoryColors[secret.category] || 'general';
-                const categoryEmojis = {
-                    'General': '🌍',
-                    'Love': '💕',
-                    'Confession': '🤫',
-                    'Funny': '😂',
-                    'Sad': '😢',
-                    'Work': '💼'
-                };
-                
-                const borderColors = {
-                    'General': '--ocean',
-                    'Love': '--coral',
-                    'Confession': '--midnight',
-                    'Funny': '--gold',
-                    'Sad': '--slate',
-                    'Work': '--ocean'
-                };
-                
-                div.style.borderLeftColor = `var(${borderColors[secret.category] || '--ocean'})`;
-                
-                div.innerHTML = `
-                    <a href="/secret/${secret.id}" style="text-decoration: none; color: inherit; display: block;">
-                        <h3 class="card-title" style="margin-bottom: 1rem;">
-                            ${secret.title}
-                        </h3>
-                        <div class="card-meta">
-                            <span class="category-tag ${categoryClass}">
-                                ${categoryEmojis[secret.category] || '🌍'} ${secret.category}
-                            </span>
-                            <span style="display: flex; align-items: center; gap: 0.25rem;">
-                                <span>👤</span>
-                                <span>${secret.posted_by}</span>
-                            </span>
-                            <span style="display: flex; align-items: center; gap: 0.25rem;" title="${formatTimestamp(secret.timestamp)}">
-                                <span>🕐</span>
-                                <span>${formatRelativeTime(secret.timestamp)}</span>
-                            </span>
-                        </div>
-                    </a>
-                `;
-                container.appendChild(div);
-            });
-            page++;
+          document.getElementById('end').style.display = 'block';
         }
+      } else {
+        data.secrets.forEach(secret => {
+          const cfg = typeConfig[secret.post_type] || { emoji:'🏷️', cls:'pt-default', border:'--ww-general' };
+          const isSens = !!secret.is_sensitive;
 
-        loading = false;
-        document.getElementById("loading").style.display = "none";
+          const hashtagsHtml = (secret.hashtags && secret.hashtags.length)
+            ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">${secret.hashtags.map(h=>`<span class="hashtag-pill" onclick="filterByHashtag('${h}')">#${h}</span>`).join('')}</div>`
+            : '';
+
+          // Total credits = sum of all reactions + comments
+          const rxTotal = secret.reactions
+            ? Object.values(secret.reactions).reduce((s,v) => s+(v||0), 0) : 0;
+          const credits = rxTotal + (secret.comments || 0);
+
+          let photoStripHtml = '', badgesHtml = '';
+          if (secret.media) {
+            const m = secret.media;
+            if (m.photos && m.photos.length > 0) {
+              badgesHtml += `<span class="feed-badge badge-photo">🖼️ ${m.photos.length} Photo${m.photos.length>1?'s':''}</span>`;
+              const shown = m.photos.slice(0,4);
+              const thumbs = shown.map(u=>`<img src="${u}" alt="" loading="lazy" style="width:80px;height:80px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border-light);pointer-events:none;" onerror="this.style.display='none'">`).join('');
+              const more = m.photos.length>4?`<div style="width:80px;height:80px;border-radius:8px;background:rgba(102,126,234,.1);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#667eea;">+${m.photos.length-4}</div>`:'';
+              photoStripHtml = `<div class="${isSens?'sens-hidden':''}" style="display:flex;gap:6px;margin-top:8px;flex-wrap:nowrap;overflow:hidden;">${thumbs}${more}</div>`;
+            }
+            if (m.video) badgesHtml += `<span class="feed-badge badge-video">🎥 Video</span>`;
+            if (m.audio) badgesHtml += `<span class="feed-badge badge-audio">🎵 Audio</span>`;
+          }
+          const badgesRow = badgesHtml ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;">${badgesHtml}</div>` : '';
+
+          const avatarSrc = secret.avatar_url || `https://api.dicebear.com/7.x/adventurer/svg?seed=${secret.posted_by}&backgroundColor=667eea`;
+
+          const cardId = `card-${secret.id}`;
+          const innerContent = `
+            <div class="post-header">
+              <div class="post-user">
+                <img src="${avatarSrc}" class="post-avatar" alt="">
+                <div>
+                  <span class="post-username">${secret.posted_by}</span>
+                  <span class="post-time" title="${formatTimestamp(secret.timestamp)}">${formatRelativeTime(secret.timestamp)}</span>
+                </div>
+              </div>
+              <span class="credits-badge">⭐ ${credits} credits</span>
+            </div>
+            <div class="post-content">
+              <h3 class="post-title">${secret.title}</h3>
+              <div class="post-tags">
+                <span class="post-type-badge ${cfg.cls}">${cfg.emoji} ${secret.post_type||'Post'}</span>
+              </div>
+              ${hashtagsHtml}
+              ${photoStripHtml}
+            </div>`;
+
+          let cardBody;
+          if (isSens) {
+            cardBody = `<div class="sens-wrap" id="${cardId}" data-href="/secret/${secret.slug}">
+              <div class="sens-blurred">${innerContent}</div>
+              <div class="sens-overlay">
+
+                <p style="font-weight:700;font-size:0.9rem;color:#7a3800;margin:4px 0;">Sensitive Content</p>
+                <button type="button" class="sens-reveal-btn" onclick="event.preventDefault();event.stopPropagation();revealCard('${cardId}')">Reveal</button>
+              </div>
+            </div>`;
+          } else {
+            cardBody = `<a href="/secret/${secret.slug}" style="text-decoration:none;color:inherit;display:block;">${innerContent}</a>`;
+          }
+
+          const div = document.createElement('div');
+          div.className = 'post-card';
+          div.innerHTML = cardBody + badgesRow;
+          container.appendChild(div);
+        });
+        page++;
+      }
+    } catch(e) {
+      console.error(e);
+      endReached = true;
+    } finally {
+      loading = false;
+      document.getElementById('loading').style.display = 'none';
     }
+  }
 
-    // Load first batch
-    loadSecrets();
+  async function loadPopularHashtags() {
+    try {
+      const res = await fetch('/api/popular_hashtags');
+      const data = await res.json();
+      const wrap = document.getElementById('popular-hashtags');
+      if (data.hashtags && data.hashtags.length) {
+        wrap.innerHTML = data.hashtags.map(h=>`<span class="hashtag-pill" onclick="filterByHashtag('${h.tag}')">#${h.tag}</span>`).join('');
+      } else {
+        wrap.innerHTML = '<span style="color:var(--text-light);font-size:13px;">No trending hashtags yet</span>';
+      }
+    } catch(e) {
+      document.getElementById('popular-hashtags').innerHTML = '';
+    }
+  }
 
-    // Infinite scroll
-    window.addEventListener("scroll", () => {
-        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) {
-            loadSecrets();
-        }
+  function filterByHashtag(tag) {
+    currentHashtag = tag;
+    updateActiveFilters();
+    loadSecrets(true);
+  }
+
+  function updateActiveFilters() {
+    const wrap = document.getElementById('active-filters');
+    const tags = document.getElementById('filter-tags');
+    tags.innerHTML = '';
+    let hasFilters = false;
+    if (currentFollowing) {
+      hasFilters = true;
+      tags.innerHTML += `<span class="filter-tag-chip">👥 Following <button onclick="clearTypeFilter()">×</button></span>`;
+    }
+    if (currentType) {
+      hasFilters = true;
+      tags.innerHTML += `<span class="filter-tag-chip">${currentType} <button onclick="clearTypeFilter()">×</button></span>`;
+    }
+    if (currentHashtag) {
+      hasFilters = true;
+      tags.innerHTML += `<span class="filter-tag-chip">#${currentHashtag} <button onclick="clearHashtagFilter()">×</button></span>`;
+    }
+    wrap.style.display = hasFilters ? 'block' : 'none';
+  }
+
+  function clearTypeFilter() {
+    currentType = ''; currentFollowing = false;
+    document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+    document.querySelector('[data-type=""]').classList.add('active');
+    updateActiveFilters(); loadSecrets(true);
+  }
+  function clearHashtagFilter() { currentHashtag=''; updateActiveFilters(); loadSecrets(true); }
+
+  function clearAllFilters() {
+    currentType=''; currentHashtag=''; currentFollowing=false;
+    document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+    document.querySelector('[data-type=""]').classList.add('active');
+    updateActiveFilters(); loadSecrets(true);
+  }
+
+  window.revealCard = function(cardId) {
+    const wrap = document.getElementById(cardId);
+    if (!wrap) return;
+    const href = wrap.dataset.href || '#';
+    wrap.querySelectorAll('.sens-hidden').forEach(el=>{ el.style.display='flex'; el.classList.remove('sens-hidden'); });
+    const blurred = wrap.querySelector('.sens-blurred');
+    const inner   = blurred ? blurred.innerHTML : '';
+    const link    = document.createElement('a');
+    link.href     = href;
+    link.style.cssText = 'text-decoration:none;color:inherit;display:block;';
+    link.innerHTML = inner;
+    wrap.replaceWith(link);
+  };
+
+  document.querySelectorAll('.filter-pill').forEach(pill => {
+    pill.addEventListener('click', function () {
+      document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+      this.classList.add('active');
+      const dtype = this.dataset.type;
+      if (dtype === '__following__') {
+        currentFollowing = true;
+        currentType = '';
+      } else {
+        currentFollowing = false;
+        currentType = dtype;
+      }
+      updateActiveFilters();
+      loadSecrets(true);
     });
+  });
 
-    // Category filter change
-    document.getElementById("category").addEventListener("change", (e) => {
-        currentCategory = e.target.value;
-        page = 1;
-        loadSecrets(true);
-    });
+  document.getElementById('clear-all-filters').addEventListener('click', clearAllFilters);
+
+  loadPopularHashtags();
+  loadSecrets();
+
+  window.addEventListener('scroll', () => {
+    if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) loadSecrets();
+  });
 </script>
 {% endblock %}

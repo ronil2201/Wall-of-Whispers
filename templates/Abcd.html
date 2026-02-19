@@ -1,0 +1,2369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wall of Whispers — Page Wireframes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-primary: #fafafa;
+  --bg-white: #ffffff;
+  --bg-light: #f8f9fa;
+  --text-dark: #1a1a1a;
+  --text-medium: #4a5568;
+  --text-light: #718096;
+  --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  --gradient-5: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+  --love: #ff6b9d;
+  --happy: #ffc93c;
+  --confession: #a685e2;
+  --funny: #ffab73;
+  --general: #6bcfbc;
+  --work: #4d96ff;
+  --coral: #f5576c;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,.12);
+  --border-light: #e2e8f0;
+  --border-radius: 16px;
+}
+
+/* ═══════════════════════════════════════
+   SHOWCASE WRAPPER
+═══════════════════════════════════════ */
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  background: #eef0f8;
+  color: var(--text-dark);
+  overflow-x: hidden;
+}
+
+/* sticky TOC header */
+.showcase-top {
+  background: rgba(255,255,255,.97);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-light);
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+.showcase-logo {
+  font-family: 'Caveat', cursive;
+  font-size: 26px;
+  font-weight: 700;
+  background: var(--gradient-1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  white-space: nowrap;
+}
+.toc-links {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.toc-links a {
+  padding: 5px 13px;
+  background: var(--bg-light);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-medium);
+  text-decoration: none;
+  transition: all .18s;
+  white-space: nowrap;
+}
+.toc-links a:hover { background: #667eea; color: #fff; border-color: #667eea; }
+
+/* section divider */
+.section-divider {
+  max-width: 1160px;
+  margin: 40px auto 14px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-divider span {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--text-light);
+  white-space: nowrap;
+}
+.section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-light);
+}
+
+/* page grid */
+.page-grid {
+  max-width: 1160px;
+  margin: 0 auto 20px;
+  padding: 0 20px;
+  display: grid;
+  gap: 28px;
+}
+.page-grid.two-col { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+.page-grid.one-col { grid-template-columns: 1fr; }
+
+/* ═══════════════════════════════════════
+   DEVICE FRAME
+═══════════════════════════════════════ */
+.device {
+  background: #fff;
+  border-radius: 20px;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.device-bar {
+  padding: 10px 16px;
+  background: var(--bg-light);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.device-dots { display: flex; gap: 5px; }
+.device-dots i { width: 11px; height: 11px; border-radius: 50%; }
+.device-dots i:nth-child(1) { background: #ff5f57; }
+.device-dots i:nth-child(2) { background: #febc2e; }
+.device-dots i:nth-child(3) { background: #28c840; }
+.device-name { font-size: 12px; font-weight: 700; color: var(--text-medium); }
+.badge-tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 10px;
+  color: #fff;
+  letter-spacing: .04em;
+}
+.bt-pub  { background: #6bcfbc; }
+.bt-auth { background: #a685e2; }
+.bt-user { background: #4d96ff; }
+.bt-adm  { background: #f5576c; }
+
+/* ═══════════════════════════════════════
+   SHARED HEADER / NAV  (exact match demo)
+═══════════════════════════════════════ */
+.ww-header {
+  background: rgba(255,255,255,.95);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-light);
+  padding: 11px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.ww-logo {
+  font-family: 'Caveat', cursive;
+  font-size: 24px;
+  font-weight: 700;
+  background: var(--gradient-1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.ww-search-wrap {
+  flex: 1;
+  max-width: 240px;
+  position: relative;
+}
+.ww-search-wrap .si {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: var(--text-light);
+}
+.ww-search-inp {
+  width: 100%;
+  padding: 8px 14px 8px 32px;
+  background: var(--bg-light);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text-medium);
+  outline: none;
+}
+.ww-search-inp:focus { border-color: #667eea; background: #fff; }
+.ww-nav-actions { display: flex; align-items: center; gap: 6px; }
+.icon-btn {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  transition: all .18s;
+  position: relative;
+}
+.icon-btn:hover { background: var(--bg-light); transform: scale(1.05); }
+.icon-btn .dot {
+  position: absolute;
+  top: 7px; right: 7px;
+  width: 8px; height: 8px;
+  background: var(--love);
+  border-radius: 50%;
+  border: 2px solid #fff;
+}
+.avatar-btn {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 2px solid #667eea;
+  cursor: pointer;
+  transition: transform .18s;
+  object-fit: cover;
+}
+.avatar-btn:hover { transform: scale(1.1); }
+
+/* ═══════════════════════════════════════
+   BOTTOM NAV (exact match demo)
+═══════════════════════════════════════ */
+.ww-bottom-nav {
+  background: rgba(255,255,255,.98);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0 8px;
+  box-shadow: 0 -4px 12px rgba(0,0,0,.05);
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-light);
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: 700;
+  transition: color .18s;
+  cursor: pointer;
+}
+.nav-item.active { color: #667eea; }
+.nav-item .ni { font-size: 22px; line-height: 1; }
+
+/* ═══════════════════════════════════════
+   CREATE POST BAR (exact match demo)
+═══════════════════════════════════════ */
+.create-post {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  transition: all .2s;
+  margin: 0 0 4px;
+}
+.create-post:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.create-post img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--border-light); flex-shrink: 0; }
+.create-post-placeholder {
+  flex: 1;
+  padding: 10px 16px;
+  background: var(--bg-light);
+  border: none;
+  border-radius: 24px;
+  color: var(--text-light);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* ═══════════════════════════════════════
+   FILTER PILLS (exact match demo)
+═══════════════════════════════════════ */
+.filter-section {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0 6px;
+  scrollbar-width: none;
+}
+.filter-section::-webkit-scrollbar { display: none; }
+.filter-pill {
+  padding: 8px 16px;
+  background: #fff;
+  border: 1.5px solid var(--border-light);
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-medium);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .2s;
+  flex-shrink: 0;
+}
+.filter-pill:hover { border-color: #667eea; color: #667eea; }
+.filter-pill.active {
+  background: var(--gradient-1);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(102,126,234,.35);
+}
+
+/* ═══════════════════════════════════════
+   POST CARD (exact match demo)
+═══════════════════════════════════════ */
+.post-card {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: all .3s;
+  animation: fadeUp .4s ease both;
+}
+.post-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(20px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.post-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px 0;
+}
+.post-user { display: flex; align-items: center; gap: 10px; }
+.post-avatar { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border-light); object-fit: cover; }
+.post-username { font-weight: 700; font-size: 14px; display: block; color: var(--text-dark); }
+.post-time { font-size: 12px; color: var(--text-light); }
+.post-menu { font-size: 20px; cursor: pointer; padding: 4px; color: var(--text-light); }
+.post-content { padding: 10px 16px 12px; }
+.post-title { font-size: 17px; font-weight: 700; color: var(--text-dark); margin-bottom: 7px; line-height: 1.4; }
+.post-text { font-size: 14px; color: var(--text-medium); line-height: 1.6; margin-bottom: 11px; }
+.post-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+.tag {
+  padding: 4px 11px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tag.love       { background: rgba(255,107,157,.15); color: var(--love); }
+.tag.happy      { background: rgba(255,201,60,.15);  color: #e6a800; }
+.tag.confession { background: rgba(166,133,226,.15); color: var(--confession); }
+.tag.funny      { background: rgba(255,171,115,.15); color: #ff8c42; }
+.tag.general    { background: rgba(107,207,188,.15); color: var(--general); }
+.tag.work       { background: rgba(77,150,255,.15);  color: var(--work); }
+.tag.mood-tag   { background: linear-gradient(135deg,rgba(245,87,108,.12),rgba(240,147,251,.12)); color: #f5576c; border: 1.5px solid rgba(245,87,108,.25); }
+.post-stats {
+  padding: 8px 16px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-light);
+  border-top: 1px solid var(--bg-light);
+}
+.post-actions {
+  padding: 4px 8px 10px;
+  display: flex;
+  justify-content: space-around;
+  border-top: 1px solid var(--bg-light);
+}
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-medium);
+  cursor: pointer;
+  transition: all .18s;
+  font-family: inherit;
+}
+.action-btn:hover { background: var(--bg-light); }
+.action-btn .emoji { font-size: 18px; }
+.action-btn.liked { color: var(--love); }
+
+/* ═══════════════════════════════════════
+   SIDEBAR (exact match demo)
+═══════════════════════════════════════ */
+.sidebar { display: none; }
+@media(min-width:900px) { .sidebar { display: block; } }
+
+.sidebar-card {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+}
+.sidebar-title { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 14px; }
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+}
+.suggestion-user { display: flex; align-items: center; gap: 11px; }
+.suggestion-avatar { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--border-light); }
+.suggestion-info h4 { font-size: 13px; font-weight: 700; color: var(--text-dark); }
+.suggestion-info p  { font-size: 11px; color: var(--text-light); }
+.follow-btn {
+  padding: 6px 14px;
+  background: #667eea;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all .18s;
+}
+.follow-btn:hover { background: #5568d3; }
+.trending-item { padding: 10px; border-radius: 8px; cursor: pointer; transition: background .18s; }
+.trending-item:hover { background: var(--bg-light); }
+.trending-category { font-size: 11px; color: var(--text-light); font-weight: 600; }
+.trending-title    { font-size: 14px; font-weight: 700; color: var(--text-dark); margin: 3px 0; }
+.trending-count    { font-size: 12px; color: var(--text-light); }
+
+/* ═══════════════════════════════════════
+   FAB (exact match demo)
+═══════════════════════════════════════ */
+.fab-wrap { position: relative; height: 52px; background: transparent; }
+.fab {
+  position: absolute;
+  bottom: 6px;
+  right: 16px;
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--gradient-1);
+  color: #fff;
+  border: none;
+  font-size: 22px;
+  box-shadow: 0 8px 24px rgba(102,126,234,.4);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .3s;
+  z-index: 5;
+}
+.fab:hover { transform: scale(1.1) rotate(90deg); }
+
+/* ═══════════════════════════════════════
+   FEED LAYOUT (feed + sidebar)
+═══════════════════════════════════════ */
+.feed-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+@media(min-width:900px) {
+  .feed-layout { grid-template-columns: 1fr 300px; gap: 0; }
+}
+.feed-col { padding: 20px 20px 0; display: flex; flex-direction: column; gap: 16px; }
+.sidebar-col { padding: 20px 16px 0; }
+
+/* ═══════════════════════════════════════
+   FORM STYLES
+═══════════════════════════════════════ */
+.form-wrap { padding: 28px 24px; max-width: 480px; margin: 0 auto; }
+.form-card {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  padding: 28px 24px;
+  box-shadow: var(--shadow-md);
+}
+.form-icon {
+  width: 76px; height: 76px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.2rem;
+  margin: 0 auto 16px;
+}
+.form-title { font-size: 22px; font-weight: 800; text-align: center; color: var(--text-dark); margin-bottom: 6px; }
+.form-sub   { font-size: 14px; color: var(--text-light); text-align: center; margin-bottom: 22px; }
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 13px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px; }
+.form-input {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--bg-light);
+  border: 1.5px solid var(--border-light);
+  border-radius: 9px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-dark);
+  transition: all .18s;
+  outline: none;
+}
+.form-input:focus { border-color: #667eea; background: #fff; }
+.form-input-pw { position: relative; }
+.form-input-pw .toggle-eye {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; font-size: 18px; color: var(--text-light);
+}
+.btn-submit {
+  width: 100%; padding: 13px;
+  background: var(--gradient-1);
+  color: #fff; border: none;
+  border-radius: 10px;
+  font-size: 15px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+  margin-top: 6px;
+  transition: opacity .18s;
+  box-shadow: 0 4px 14px rgba(102,126,234,.35);
+}
+.btn-submit:hover { opacity: .9; }
+.btn-submit.coral { background: linear-gradient(135deg,#f5576c,#f093fb); box-shadow: 0 4px 14px rgba(245,87,108,.35); }
+.btn-outline {
+  width: 100%; padding: 11px;
+  background: #fff; color: #667eea;
+  border: 2px solid #667eea;
+  border-radius: 10px;
+  font-size: 14px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+  text-align: center; display: block;
+  text-decoration: none;
+  margin-top: 10px;
+  transition: all .18s;
+}
+.btn-outline:hover { background: rgba(102,126,234,.06); }
+.divider {
+  display: flex; align-items: center; gap: 10px;
+  margin: 18px 0;
+}
+.divider::before, .divider::after { content:''; flex:1; height:1px; background: var(--border-light); }
+.divider span { font-size: 13px; color: var(--text-light); font-weight: 500; }
+
+/* identity box */
+.identity-box {
+  background: rgba(107,207,188,.12);
+  border: 2px solid var(--general);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 18px;
+  text-align: center;
+  position: relative;
+}
+.identity-label { font-size: 12px; font-weight: 700; color: var(--text-light); margin-bottom: 8px; }
+.identity-name  { font-family: 'Caveat', cursive; font-size: 26px; font-weight: 700; color: var(--text-dark); }
+.identity-hint  { font-size: 11px; color: var(--text-light); margin-top: 6px; }
+.reload-btn {
+  position: absolute; top: 8px; right: 8px;
+  background: var(--general); color: #fff;
+  border: none; border-radius: 7px;
+  width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; cursor: pointer;
+  transition: background .18s;
+}
+.reload-btn:hover { background: #5abda8; }
+
+/* warn box */
+.warn-box {
+  background: rgba(245,87,108,.08);
+  border: 2px solid rgba(245,87,108,.4);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex; gap: 10px; align-items: flex-start;
+  margin-bottom: 18px;
+}
+.warn-title { font-size: 13px; font-weight: 700; color: #f5576c; margin-bottom: 2px; }
+.warn-text  { font-size: 12px; color: var(--text-light); }
+
+/* privacy note */
+.privacy-note {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex; gap: 12px; align-items: flex-start;
+  margin-top: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.pn-icon { font-size: 22px; }
+.pn-title { font-size: 13px; font-weight: 700; color: var(--text-dark); margin-bottom: 3px; }
+.pn-text  { font-size: 12px; color: var(--text-light); }
+
+/* ═══════════════════════════════════════
+   DETAIL PAGE
+═══════════════════════════════════════ */
+.detail-back {
+  padding: 12px 18px;
+  background: #fff;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 13px; font-weight: 700; color: var(--text-medium);
+  cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+}
+.detail-hero { padding: 18px 18px 14px; background: #fff; border-bottom: 1px solid var(--border-light); }
+.detail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.detail-title { font-size: 22px; font-weight: 800; color: var(--text-dark); line-height: 1.3; margin-bottom: 12px; }
+.detail-body  { font-size: 15px; color: var(--text-medium); line-height: 1.7; margin-bottom: 16px; }
+.reaction-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+.react-pill {
+  padding: 7px 14px;
+  border: 1.5px solid var(--border-light);
+  border-radius: 24px;
+  background: #fff;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all .18s;
+  display: flex; align-items: center; gap: 5px;
+}
+.react-pill:hover { border-color: #667eea; }
+.react-pill.active { border-color: var(--love); background: rgba(255,107,157,.08); color: var(--love); }
+.detail-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.detail-act-btn {
+  flex: 1; padding: 10px;
+  border: 1.5px solid var(--border-light);
+  border-radius: 10px;
+  background: #fff; font-size: 13px; font-weight: 700;
+  color: var(--text-medium); cursor: pointer;
+  font-family: inherit; transition: all .18s;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  white-space: nowrap;
+}
+.detail-act-btn:hover { background: var(--bg-light); }
+
+.comment-area { background: var(--bg-light); padding: 16px 18px; }
+.comment-section-title { font-size: 15px; font-weight: 800; color: var(--text-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 7px; }
+.cmt-count { background: var(--border-light); color: var(--text-medium); border-radius: 10px; padding: 1px 8px; font-size: 12px; font-weight: 700; }
+.comment-composer {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 11px 14px;
+  display: flex; gap: 10px; align-items: flex-start;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.comment-composer img { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; }
+.comment-composer textarea {
+  flex: 1; border: none; background: transparent;
+  font-size: 13px; font-family: inherit;
+  resize: none; outline: none; color: var(--text-dark);
+  line-height: 1.5;
+}
+.send-btn {
+  padding: 7px 14px;
+  background: var(--gradient-1);
+  color: #fff; border: none;
+  border-radius: 8px; font-size: 12px; font-weight: 700;
+  cursor: pointer; flex-shrink: 0;
+  font-family: inherit;
+}
+.comment-card {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 11px 13px;
+  margin-bottom: 9px;
+  box-shadow: var(--shadow-sm);
+}
+.cc-head { font-size: 12px; font-weight: 700; color: var(--text-dark); margin-bottom: 5px; }
+.cc-text { font-size: 13px; color: var(--text-medium); line-height: 1.5; }
+.cc-actions { display: flex; gap: 12px; margin-top: 7px; }
+.cc-act { font-size: 11px; font-weight: 700; color: var(--text-light); cursor: pointer; }
+.cc-act.liked { color: var(--love); }
+.nested { margin-left: 18px; padding-left: 10px; border-left: 2px solid var(--border-light); margin-top: 9px; }
+
+/* ═══════════════════════════════════════
+   PROFILE
+═══════════════════════════════════════ */
+.profile-hero {
+  background: var(--gradient-1);
+  padding: 28px 20px 20px;
+  text-align: center;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.profile-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 25% 60%, rgba(255,255,255,.12), transparent 55%);
+}
+.profile-av { width: 82px; height: 82px; border-radius: 50%; border: 4px solid rgba(255,255,255,.55); margin: 0 auto 12px; display: block; position: relative; }
+.profile-name { font-family: 'Caveat', cursive; font-size: 28px; font-weight: 700; margin-bottom: 3px; position: relative; }
+.profile-sub  { font-size: 13px; opacity: .78; position: relative; }
+.profile-stats { display: flex; justify-content: center; gap: 28px; margin-top: 16px; position: relative; }
+.ps-item { text-align: center; }
+.ps-num { font-size: 20px; font-weight: 800; line-height: 1.1; }
+.ps-lbl { font-size: 11px; opacity: .78; font-weight: 600; }
+.profile-actions-bar {
+  display: flex; gap: 10px;
+  padding: 13px 18px;
+  background: #fff;
+  border-bottom: 1px solid var(--border-light);
+}
+.pa-btn {
+  flex: 1; padding: 9px 10px;
+  border-radius: 9px;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; border: none;
+  font-family: inherit; transition: all .18s;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.pa-primary { background: var(--gradient-1); color: #fff; box-shadow: 0 4px 10px rgba(102,126,234,.3); }
+.pa-outline { background: #fff; color: #667eea; border: 2px solid #667eea; }
+.pa-outline:hover { background: rgba(102,126,234,.06); }
+
+/* tabs */
+.tabs-row {
+  display: flex; gap: 2px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-light);
+  background: #fff;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs-row::-webkit-scrollbar { display: none; }
+.tab-pill {
+  padding: 7px 16px;
+  border-radius: 20px;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+  color: var(--text-medium);
+  border: 1.5px solid transparent;
+  transition: all .18s;
+}
+.tab-pill.active {
+  background: rgba(102,126,234,.1);
+  color: #667eea;
+  border-color: rgba(102,126,234,.3);
+}
+
+/* ═══════════════════════════════════════
+   TRENDING
+═══════════════════════════════════════ */
+.trending-banner {
+  background: var(--gradient-5);
+  padding: 20px 20px 16px;
+  color: #fff;
+  display: flex; align-items: center; gap: 14px;
+}
+.tb-icon { font-size: 40px; }
+.tb-title { font-size: 20px; font-weight: 800; margin-bottom: 2px; }
+.tb-sub   { font-size: 13px; opacity: .85; }
+
+.info-card {
+  background: rgba(255,201,60,.1);
+  border: 1.5px solid var(--happy);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 13px; color: var(--text-medium);
+  display: flex; gap: 8px; align-items: flex-start;
+  margin: 14px 16px;
+}
+
+.medal-card {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 0 12px 12px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: visible;
+  transition: all .3s;
+}
+.medal-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.medal-badge {
+  position: absolute;
+  top: -10px; right: 12px;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 4px 10px rgba(0,0,0,.18);
+}
+.gold   { background: linear-gradient(135deg,#ffd700,#ffed4e); }
+.silver { background: linear-gradient(135deg,#c0c0c0,#999); }
+.bronze { background: linear-gradient(135deg,#cd7f32,#a0522d); }
+
+/* ═══════════════════════════════════════
+   NOTIFICATIONS
+═══════════════════════════════════════ */
+.notif-list {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.notif-item {
+  display: flex; align-items: flex-start;
+  gap: 11px; padding: 13px 16px;
+  border-bottom: 1px solid var(--border-light);
+  cursor: pointer; transition: background .18s;
+  position: relative; text-decoration: none; color: inherit;
+}
+.notif-item:last-child { border-bottom: none; }
+.notif-item:hover { background: rgba(102,126,234,.04); }
+.notif-item.unread { background: rgba(107,207,188,.05); }
+.notif-item.unread::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: var(--general);
+  border-radius: 0 2px 2px 0;
+}
+.notif-icon {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.ni-like    { background: rgba(255,107,157,.12); }
+.ni-comment { background: rgba(107,207,188,.12); }
+.ni-reply   { background: rgba(255,193,60,.12); }
+.ni-follow  { background: rgba(102,126,234,.12); }
+.notif-body { flex: 1; }
+.notif-msg    { font-size: 13px; color: var(--text-medium); line-height: 1.5; margin-bottom: 3px; }
+.notif-secret { font-size: 11px; color: var(--text-light); margin-bottom: 3px; }
+.notif-time   { font-size: 11px; color: #bbb; }
+.unread-dot { width: 9px; height: 9px; background: var(--general); border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+
+/* ═══════════════════════════════════════
+   SUBMIT
+═══════════════════════════════════════ */
+.submit-wrap { padding: 18px; }
+.submit-hero { margin-bottom: 16px; }
+.submit-hero h2 { font-size: 20px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px; }
+.submit-hero p  { font-size: 13px; color: var(--text-light); }
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 9px;
+  margin-bottom: 16px;
+}
+.type-card {
+  border: 2px solid var(--border-light);
+  border-radius: 11px;
+  padding: 11px 6px;
+  text-align: center;
+  cursor: pointer;
+  background: #fff;
+  transition: all .2s;
+}
+.type-card:hover { border-color: #667eea; }
+.type-card.sel  { border-color: #667eea; background: rgba(102,126,234,.08); }
+.type-card .tc-emoji { font-size: 20px; margin-bottom: 4px; }
+.type-card .tc-label { font-size: 11px; font-weight: 700; color: var(--text-medium); }
+.type-card.sel .tc-label { color: #667eea; }
+.char-counter { font-size: 11px; color: var(--text-light); text-align: right; margin-top: 4px; }
+.tips-box {
+  background: rgba(107,207,188,.1);
+  border: 1.5px solid var(--general);
+  border-radius: 10px;
+  padding: 11px 13px;
+  font-size: 12px; color: var(--text-medium);
+  margin-bottom: 14px;
+  display: flex; gap: 8px; align-items: flex-start;
+}
+
+/* ═══════════════════════════════════════
+   ADMIN
+═══════════════════════════════════════ */
+.admin-header-bar {
+  background: #fff;
+  border-bottom: 1px solid var(--border-light);
+  padding: 14px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px;
+}
+.admin-title { font-size: 18px; font-weight: 800; color: var(--text-dark); }
+.admin-sub   { font-size: 12px; color: var(--text-light); margin-top: 1px; }
+.logout-btn {
+  padding: 7px 14px;
+  background: rgba(245,87,108,.1);
+  color: #f5576c;
+  border: 2px solid rgba(245,87,108,.4);
+  border-radius: 8px;
+  font-size: 12px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+  transition: all .18s;
+}
+.logout-btn:hover { background: rgba(245,87,108,.18); }
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+  padding: 14px;
+  background: var(--bg-light);
+}
+.stat-card {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 11px;
+  padding: 12px 10px;
+  box-shadow: var(--shadow-sm);
+  border-top: 3px solid #667eea;
+}
+.stat-card.coral-top { border-top-color: #f5576c; }
+.stat-card.green-top { border-top-color: #6bcfbc; }
+.stat-num { font-size: 22px; font-weight: 800; color: var(--text-dark); }
+.stat-num.coral { color: #f5576c; }
+.stat-num.green { color: #6bcfbc; font-size: 14px; }
+.stat-lbl { font-size: 11px; color: var(--text-light); font-weight: 600; margin-top: 2px; }
+
+.section-hdr {
+  padding: 11px 16px;
+  background: var(--bg-light);
+  border-bottom: 1px solid var(--border-light);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.sh-title { font-size: 14px; font-weight: 800; color: var(--text-dark); display: flex; align-items: center; gap: 7px; }
+.sh-count { background: var(--border-light); color: var(--text-medium); border-radius: 10px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
+.report-card {
+  background: #fff;
+  border-left: 4px solid #f5576c;
+  border-bottom: 1px solid var(--border-light);
+  padding: 13px 16px;
+  transition: background .18s;
+}
+.report-card:hover { background: rgba(245,87,108,.02); }
+.report-type-badge {
+  display: inline-block;
+  font-size: 10px; font-weight: 800;
+  padding: 2px 9px; border-radius: 10px;
+  background: rgba(245,87,108,.12); color: #f5576c;
+  margin-bottom: 7px; letter-spacing: .04em;
+}
+.report-title  { font-size: 14px; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+.report-reason { font-size: 12px; color: var(--text-medium); }
+.report-time   { font-size: 11px; color: var(--text-light); margin-top: 5px; }
+.report-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.ra-btn {
+  padding: 5px 11px;
+  border-radius: 7px;
+  font-size: 11px; font-weight: 700;
+  cursor: pointer; border: none;
+  font-family: inherit; transition: all .18s;
+}
+.ra-view    { background: var(--gradient-1); color: #fff; }
+.ra-dismiss { background: var(--bg-light); color: var(--text-medium); border: 1px solid var(--border-light); }
+.ra-delete  { background: rgba(245,87,108,.1); color: #f5576c; border: 1px solid rgba(245,87,108,.35); }
+
+.user-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--border-light);
+  transition: background .18s;
+}
+.user-row:hover { background: var(--bg-light); }
+.ur-left { display: flex; align-items: center; gap: 11px; }
+.ur-av {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; color: #fff;
+  background: var(--gradient-1);
+  flex-shrink: 0;
+}
+.ur-name { font-size: 14px; font-weight: 700; color: var(--text-dark); }
+.ur-id   { font-size: 11px; color: var(--text-light); margin-top: 1px; }
+.view-secrets-btn {
+  padding: 6px 13px;
+  background: var(--gradient-1);
+  color: #fff; border: none;
+  border-radius: 8px; font-size: 12px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+  white-space: nowrap;
+}
+
+/* category redirect page */
+.redirect-page {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 60px 24px;
+  background: #fff; text-align: center;
+}
+.spinner {
+  width: 44px; height: 44px;
+  border: 3px solid var(--border-light);
+  border-top-color: #667eea;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.redirect-text { font-size: 15px; color: var(--text-medium); }
+.redirect-link { font-size: 13px; color: #667eea; font-weight: 700; text-decoration: none; margin-top: 10px; display: block; }
+
+/* scroll hint */
+.scroll-hint {
+  text-align: center;
+  padding: 12px;
+  font-size: 12px;
+  color: var(--text-light);
+  background: var(--bg-light);
+  font-style: italic;
+}
+
+/* own post controls */
+.own-controls { display: flex; gap: 6px; }
+.oc-btn {
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: 11px; font-weight: 700;
+  cursor: pointer; border: 1px solid var(--border-light);
+  background: var(--bg-light);
+  color: var(--text-medium);
+  font-family: inherit;
+  transition: all .18s;
+}
+.oc-btn.del {
+  background: rgba(245,87,108,.08);
+  border-color: rgba(245,87,108,.35);
+  color: #f5576c;
+}
+
+/* admin user secrets sub-panel */
+.sub-panel {
+  background: rgba(102,126,234,.04);
+  border: 2px dashed rgba(102,126,234,.25);
+  border-radius: 14px;
+  margin: 10px;
+  overflow: hidden;
+}
+.sub-panel-label {
+  background: rgba(102,126,234,.1);
+  padding: 7px 14px;
+  font-size: 11px; font-weight: 800;
+  color: #667eea; letter-spacing: .04em;
+  display: flex; align-items: center; gap: 6px;
+}
+.sub-panel-hero {
+  background: var(--gradient-1);
+  padding: 14px 16px;
+  color: #fff;
+  display: flex; align-items: center; gap: 12px;
+}
+.sub-av {
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 3px solid rgba(255,255,255,.45);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; background: rgba(255,255,255,.15);
+}
+.sub-av-name { font-size: 16px; font-weight: 800; }
+.sub-av-sub  { font-size: 11px; opacity: .78; }
+
+/* back link */
+.back-link {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 10px 18px;
+  font-size: 13px; font-weight: 700;
+  color: var(--text-medium);
+  background: #fff;
+  border-bottom: 1px solid var(--border-light);
+  cursor: pointer; width: 100%;
+  text-decoration: none;
+}
+
+/* animated entrance for device cards */
+.device {
+  animation: fadeUp .5s ease both;
+}
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(24px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ═══════════════════════════════════
+   DESIGN SYSTEM PANEL
+═══════════════════════════════════ */
+.ds-panel {
+  max-width: 1160px;
+  margin: 36px auto 60px;
+  padding: 0 20px;
+}
+.ds-card {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  padding: 26px;
+  box-shadow: var(--shadow-md);
+}
+.ds-title { font-size: 16px; font-weight: 800; color: var(--text-dark); margin-bottom: 20px; }
+.ds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 24px; }
+.ds-subtitle { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--text-light); margin-bottom: 12px; }
+.color-swatch { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; }
+.swatch { width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0; }
+.swatch-label { font-size: 12px; font-weight: 600; color: var(--text-medium); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     STICKY TOP NAV
+══════════════════════════════════ -->
+<div class="showcase-top">
+  <div class="showcase-logo">💬 Wall of Whispers — UI Wireframes</div>
+  <div class="toc-links">
+    <a href="#s-home">Home</a>
+    <a href="#s-detail">Detail</a>
+    <a href="#s-trending">Trending</a>
+    <a href="#s-submit">Submit</a>
+    <a href="#s-notif">Notifs</a>
+    <a href="#s-profile">Profile</a>
+    <a href="#s-public">Public Profile</a>
+    <a href="#s-auth">Login / Signup</a>
+    <a href="#s-admin">Admin</a>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     1.  HOME FEED — index.html
+══════════════════════════════════════════════════════════ -->
+<div class="section-divider" id="s-home"><span>01 · Home Feed · index.html</span></div>
+<div class="page-grid one-col">
+  <div class="device">
+    <div class="device-bar">
+      <div class="device-dots"><i></i><i></i><i></i></div>
+      <span class="device-name">index.html — Home Feed</span>
+      <span class="badge-tag bt-pub">PUBLIC</span>
+    </div>
+
+    <!-- HEADER -->
+    <div class="ww-header">
+      <div class="ww-logo"><span>💬</span><span>Wall of Whispers</span></div>
+      <div class="ww-search-wrap">
+        <span class="si">🔍</span>
+        <input class="ww-search-inp" placeholder="Search whispers...">
+      </div>
+      <div class="ww-nav-actions">
+        <button class="icon-btn">🏠</button>
+        <button class="icon-btn">💌<span class="dot"></span></button>
+        <button class="icon-btn">🔔<span class="dot"></span></button>
+        <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" class="avatar-btn" alt="">
+      </div>
+    </div>
+
+    <!-- FEED + SIDEBAR -->
+    <div class="feed-layout">
+      <div class="feed-col">
+
+        <!-- CREATE POST -->
+        <div class="create-post">
+          <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" alt="">
+          <div class="create-post-placeholder">What's on your mind? Share a whisper...</div>
+        </div>
+
+        <!-- FILTERS -->
+        <div class="filter-section">
+          <div class="filter-pill active">✨ All</div>
+          <div class="filter-pill">💕 Love</div>
+          <div class="filter-pill">🤫 Confession</div>
+          <div class="filter-pill">😂 Funny</div>
+          <div class="filter-pill">🌍 General</div>
+          <div class="filter-pill">💼 Work</div>
+          <div class="filter-pill">🔥 Hot Take</div>
+          <div class="filter-pill">❓ Question</div>
+        </div>
+
+        <!-- POST 1 -->
+        <div class="post-card">
+          <div class="post-header">
+            <div class="post-user">
+              <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Dreamer&backgroundColor=667eea" class="post-avatar" alt="">
+              <div>
+                <span class="post-username">AnonymousDreamer</span>
+                <span class="post-time">2 hours ago</span>
+              </div>
+            </div>
+            <span class="post-menu">⋯</span>
+          </div>
+          <div class="post-content">
+            <h3 class="post-title">Sometimes the quietest whispers carry the loudest truths 🌙</h3>
+            <p class="post-text">Tonight I realized that vulnerability isn't weakness — it's the courage to be seen for who we really are. We spend so much time building walls, but maybe the magic happens when we let them down...</p>
+            <div class="post-tags">
+              <span class="tag general">🌍 General</span>
+              <span class="tag mood-tag">🌟 Hopeful</span>
+            </div>
+          </div>
+          <div class="post-stats">
+            <span>234 reactions</span>
+            <span>45 comments · 12 shares</span>
+          </div>
+          <div class="post-actions">
+            <button class="action-btn"><span class="emoji">❤️</span><span>Like</span></button>
+            <button class="action-btn"><span class="emoji">💬</span><span>Comment</span></button>
+            <button class="action-btn"><span class="emoji">🔗</span><span>Share</span></button>
+          </div>
+        </div>
+
+        <!-- POST 2 -->
+        <div class="post-card">
+          <div class="post-header">
+            <div class="post-user">
+              <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Heart&backgroundColor=ff6b9d" class="post-avatar" alt="">
+              <div>
+                <span class="post-username">HeartWhisperer</span>
+                <span class="post-time">5 hours ago</span>
+              </div>
+            </div>
+            <span class="post-menu">⋯</span>
+          </div>
+          <div class="post-content">
+            <h3 class="post-title">Found love in the most unexpected place 💫</h3>
+            <p class="post-text">My best friend's smile became the sunrise I didn't know I was waiting for. Three years of friendship, and suddenly everything clicked. Sometimes the person you've been looking for has been right there all along.</p>
+            <div class="post-tags">
+              <span class="tag love">💕 Love</span>
+              <span class="tag mood-tag">😊 Happy</span>
+            </div>
+          </div>
+          <div class="post-stats">
+            <span>512 reactions</span>
+            <span>89 comments · 34 shares</span>
+          </div>
+          <div class="post-actions">
+            <button class="action-btn liked"><span class="emoji">❤️</span><span>Liked</span></button>
+            <button class="action-btn"><span class="emoji">💬</span><span>Comment</span></button>
+            <button class="action-btn"><span class="emoji">🔗</span><span>Share</span></button>
+          </div>
+        </div>
+
+        <!-- POST 3 -->
+        <div class="post-card">
+          <div class="post-header">
+            <div class="post-user">
+              <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Secret&backgroundColor=a685e2" class="post-avatar" alt="">
+              <div>
+                <span class="post-username">SecretKeeper</span>
+                <span class="post-time">1 day ago</span>
+              </div>
+            </div>
+            <span class="post-menu">⋯</span>
+          </div>
+          <div class="post-content">
+            <h3 class="post-title">I've been pretending to like coffee for 3 years ☕</h3>
+            <p class="post-text">Just to fit in at work meetings. Every morning I order a cappuccino, take a few sips, and pour the rest down the sink when no one's looking. I'm actually a hot chocolate person trapped in a corporate coffee culture 😅</p>
+            <div class="post-tags">
+              <span class="tag confession">🤫 Confession</span>
+              <span class="tag funny">😂 Funny</span>
+            </div>
+          </div>
+          <div class="post-stats">
+            <span>891 reactions</span>
+            <span>156 comments · 67 shares</span>
+          </div>
+          <div class="post-actions">
+            <button class="action-btn"><span class="emoji">😂</span><span>Haha</span></button>
+            <button class="action-btn"><span class="emoji">💬</span><span>Comment</span></button>
+            <button class="action-btn"><span class="emoji">🔗</span><span>Share</span></button>
+          </div>
+        </div>
+
+        <div class="scroll-hint">↓ Infinite scroll — more whispers load automatically</div>
+      </div><!-- /feed-col -->
+
+      <!-- SIDEBAR -->
+      <div class="sidebar-col" style="padding-top:20px;">
+        <div class="sidebar-card">
+          <div class="sidebar-title">Suggested for you</div>
+          <div class="suggestion-item">
+            <div class="suggestion-user">
+              <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Mid&backgroundColor=667eea" class="suggestion-avatar" alt="">
+              <div class="suggestion-info"><h4>MidnightPoet</h4><p>Followed by 5 friends</p></div>
+            </div>
+            <button class="follow-btn">Follow</button>
+          </div>
+          <div class="suggestion-item">
+            <div class="suggestion-user">
+              <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Dream&backgroundColor=f5576c" class="suggestion-avatar" alt="">
+              <div class="suggestion-info"><h4>DreamWeaver</h4><p>Popular in your area</p></div>
+            </div>
+            <button class="follow-btn">Follow</button>
+          </div>
+          <div class="suggestion-item">
+            <div class="suggestion-user">
+              <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Soul&backgroundColor=4facfe" class="suggestion-avatar" alt="">
+              <div class="suggestion-info"><h4>SoulSeeker</h4><p>New to Wall of Whispers</p></div>
+            </div>
+            <button class="follow-btn">Follow</button>
+          </div>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="sidebar-title">Trending Whispers</div>
+          <div class="trending-item">
+            <div class="trending-category">Personal Growth</div>
+            <div class="trending-title">#SelfDiscovery</div>
+            <div class="trending-count">12.4K whispers</div>
+          </div>
+          <div class="trending-item">
+            <div class="trending-category">Mental Health</div>
+            <div class="trending-title">#MindfulMonday</div>
+            <div class="trending-count">8.9K whispers</div>
+          </div>
+          <div class="trending-item">
+            <div class="trending-category">Creativity</div>
+            <div class="trending-title">#MidnightThoughts</div>
+            <div class="trending-count">6.2K whispers</div>
+          </div>
+        </div>
+      </div><!-- /sidebar-col -->
+    </div><!-- /feed-layout -->
+
+    <!-- FAB -->
+    <div class="fab-wrap"><button class="fab">✨</button></div>
+
+    <!-- BOTTOM NAV -->
+    <div class="ww-bottom-nav">
+      <a class="nav-item active"><span class="ni">🏠</span>Home</a>
+      <a class="nav-item"><span class="ni">🔍</span>Explore</a>
+      <a class="nav-item"><span class="ni">➕</span>Create</a>
+      <a class="nav-item"><span class="ni">💬</span>Messages</a>
+      <a class="nav-item"><img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" style="width:24px;height:24px;border-radius:50%;" alt="">Profile</a>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     2.  SECRET DETAIL — detail.html
+══════════════════════════════════════════════════════════ -->
+<div class="section-divider" id="s-detail"><span>02 · Secret Detail · detail.html</span></div>
+<div class="page-grid one-col">
+  <div class="device">
+    <div class="device-bar">
+      <div class="device-dots"><i></i><i></i><i></i></div>
+      <span class="device-name">detail.html — Single Secret</span>
+      <span class="badge-tag bt-pub">PUBLIC</span>
+    </div>
+
+    <div class="ww-header">
+      <div class="ww-logo"><span>💬</span><span>Wall of Whispers</span></div>
+      <div class="ww-nav-actions">
+        <button class="icon-btn">🔔<span class="dot"></span></button>
+        <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" class="avatar-btn" alt="">
+      </div>
+    </div>
+
+    <a class="back-link">← Back to Feed</a>
+
+    <div class="detail-hero">
+      <div class="detail-meta">
+        <span class="tag confession">🤫 Confession</span>
+        <span style="font-size:12px;color:var(--text-light);">🕐 2 hours ago</span>
+        <span style="font-size:12px;color:var(--text-light);">👤 AnonymousDreamer</span>
+      </div>
+      <div class="detail-title">Sometimes the quietest whispers carry the loudest truths 🌙</div>
+      <div class="detail-body">Tonight I realized that vulnerability isn't weakness — it's the courage to be seen for who we really are. We spend so much time building walls, but maybe the magic happens when we let them down.<br><br>I've been carrying this secret for two years. Typing it out here feels like exhaling for the first time in a long while. Thank you for this space.</div>
+
+      <div class="reaction-pills">
+        <div class="react-pill active">❤️ 234</div>
+        <div class="react-pill">😂 47</div>
+        <div class="react-pill">😢 29</div>
+        <div class="react-pill">🤯 88</div>
+        <div class="react-pill">😡 6</div>
+      </div>
+
+      <div class="detail-actions">
+        <button class="detail-act-btn">💬 45 Comments</button>
+        <button class="detail-act-btn">🔗 Share</button>
+        <button class="detail-act-btn">🚩 Report</button>
+      </div>
+    </div>
+
+    <div class="comment-area">
+      <div class="comment-section-title">💬 Comments <span class="cmt-count">45</span></div>
+
+      <div class="comment-composer">
+        <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" alt="">
+        <textarea rows="2" placeholder="Add a comment...">This really resonated with me. Thank you for sharing.</textarea>
+        <button class="send-btn">Post</button>
+      </div>
+
+      <div class="comment-card">
+        <div class="cc-head">🎭 WanderlustSoul · 1 hour ago</div>
+        <div class="cc-text">This hit me in a place I didn't know needed hitting. The Sunday scaries are so real.</div>
+        <div class="cc-actions">
+          <span class="cc-act liked">❤️ 89</span>
+          <span class="cc-act">↩ Reply</span>
+          <span class="cc-act">🚩 Report</span>
+        </div>
+        <div class="nested">
+          <div class="comment-card" style="margin-bottom:0;box-shadow:none;border-color:#f0f0f0;">
+            <div class="cc-head">🎭 AnonymousDreamer (OP) · 45 min ago</div>
+            <div class="cc-text">Exactly. And somehow naming it helps 🙏</div>
+            <div class="cc-actions">
+              <span class="cc-act">❤️ 34</span>
+              <span class="cc-act">↩ Reply</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="comment-card">
+        <div class="cc-head">🎭 EchoVoice · 3 hours ago</div>
+        <div class="cc-text">I needed this today. Walls are exhausting. Thank you, stranger.</div>
+        <div class="cc-actions">
+          <span class="cc-act">❤️ 56</span>
+          <span class="cc-act">↩ Reply</span>
+          <span class="cc-act">🚩 Report</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ww-bottom-nav">
+      <a class="nav-item"><span class="ni">🏠</span>Home</a>
+      <a class="nav-item"><span class="ni">🔍</span>Explore</a>
+      <a class="nav-item"><span class="ni">➕</span>Create</a>
+      <a class="nav-item active"><span class="ni">📖</span>Reading</a>
+      <a class="nav-item"><img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" style="width:24px;height:24px;border-radius:50%;" alt="">Profile</a>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     3.  TRENDING — trending.html
+══════════════════════════════════════════════════════════ -->
+<div class="section-divider" id="s-trending"><span>03 · Trending · trending.html</span></div>
+<div class="page-grid one-col">
+  <div class="device">
+    <div class="device-bar">
+      <div class="device-dots"><i></i><i></i><i></i></div>
+      <span class="device-name">trending.html — Hot Secrets</span>
+      <span class="badge-tag bt-pub">PUBLIC</span>
+    </div>
+
+    <div class="ww-header">
+      <div class="ww-logo"><span>💬</span><span>Wall of Whispers</span></div>
+      <div class="ww-nav-actions">
+        <button class="icon-btn">🔔<span class="dot"></span></button>
+        <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" class="avatar-btn" alt="">
+      </div>
+    </div>
+
+    <div class="trending-banner">
+      <div class="tb-icon">🔥</div>
+      <div>
+        <div class="tb-title">Trending Secrets</div>
+        <div class="tb-sub">The hottest whispers from the last 7 days</div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <span>ℹ️</span>
+      <span>Secrets ranked by engagement: likes, comments, and hype from the past week.</span>
+    </div>
+
+    <!-- Rank 1 -->
+    <div class="medal-card" style="border-left:4px solid #ffd700;">
+      <div class="medal-badge gold">🥇</div>
+      <div class="post-header" style="padding:0 0 10px;">
+        <div class="post-user">
+          <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Dreamer&backgroundColor=667eea" class="post-avatar" alt="">
+          <div><span class="post-username">AnonymousDreamer</span><span class="post-time">3 hours ago</span></div>
+        </div>
+      </div>
+      <div class="post-title" style="padding-right:44px;">Sometimes the quietest whispers carry the loudest truths 🌙</div>
+      <div class="post-tags" style="margin-top:9px;">
+        <span class="tag general">🌍 General</span><span class="tag mood-tag">🌟 Hopeful</span>
+      </div>
+      <div class="post-stats" style="margin-top:10px;">
+        <span>🔥 8.2K reactions</span><span>1.1K comments</span>
+      </div>
+    </div>
+
+    <!-- Rank 2 -->
+    <div class="medal-card" style="border-left:4px solid #c0c0c0;">
+      <div class="medal-badge silver">🥈</div>
+      <div class="post-header" style="padding:0 0 10px;">
+        <div class="post-user">
+          <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Heart&backgroundColor=ff6b9d" class="post-avatar" alt="">
+          <div><span class="post-username">HeartWhisperer</span><span class="post-time">1 day ago</span></div>
+        </div>
+      </div>
+      <div class="post-title" style="padding-right:44px;">Found love in the most unexpected place 💫</div>
+      <div class="post-tags" style="margin-top:9px;">
+        <span class="tag love">💕 Love</span><span class="tag mood-tag">😊 Happy</span>
+      </div>
+      <div class="post-stats" style="margin-top:10px;">
+        <span>🔥 6.8K reactions</span><span>890 comments</span>
+      </div>
+    </div>
+
+    <!-- Rank 3 -->
+    <div class="medal-card" style="border-left:4px solid #cd7f32;">
+      <div class="medal-badge bronze">🥉</div>
+      <div class="post-header" style="padding:0 0 10px;">
+        <div class="post-user">
+          <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Secret&backgroundColor=a685e2" class="post-avatar" alt="">
+          <div><span class="post-username">SecretKeeper</span><span class="post-time">2 days ago</span></div>
+        </div>
+      </div>
+      <div class="post-title" style="padding-right:44px;">I've been pretending to like coffee for 3 years ☕</div>
+      <div class="post-tags" style="margin-top:9px;">
+        <span class="tag confession">🤫 Confession</span><span class="tag funny">😂 Funny</span>
+      </div>
+      <div class="post-stats" style="margin-top:10px;">
+        <span>🔥 5.3K reactions</span><span>720 comments</span>
+      </div>
+    </div>
+
+    <!-- Regular cards below -->
+    <div style="padding:0 12px 4px;">
+      <div class="post-card">
+        <div class="post-header">
+          <div class="post-user">
+            <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Silent&backgroundColor=43e97b" class="post-avatar" alt="">
+            <div><span class="post-username">SilentObserver</span><span class="post-time">2 days ago</span></div>
+          </div>
+        </div>
+        <div class="post-content">
+          <h3 class="post-title">My cat judges my life choices and she's not wrong 🐱</h3>
+          <div class="post-tags">
+            <span class="tag funny">😂 Funny</span><span class="tag mood-tag">😌 Relaxed</span>
+          </div>
+        </div>
+        <div class="post-stats"><span>🔥 4.1K reactions</span><span>580 comments</span></div>
+        <div class="post-actions">
+          <button class="action-btn"><span class="emoji">😂</span><span>Haha</span></button>
+          <button class="action-btn"><span class="emoji">💬</span><span>Comment</span></button>
+          <button class="action-btn"><span class="emoji">🔗</span><span>Share</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-hint">↓ Infinite scroll · loaded via /trending_data?page=N</div>
+
+    <div class="ww-bottom-nav">
+      <a class="nav-item"><span class="ni">🏠</span>Home</a>
+      <a class="nav-item active"><span class="ni">🔥</span>Trending</a>
+      <a class="nav-item"><span class="ni">➕</span>Create</a>
+      <a class="nav-item"><span class="ni">💬</span>Messages</a>
+      <a class="nav-item"><img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" style="width:24px;height:24px;border-radius:50%;" alt="">Profile</a>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     4.  SUBMIT — submit.html
+══════════════════════════════════════════════════════════ -->
+<div class="section-divider" id="s-submit"><span>04 · Submit Secret · submit.html</span></div>
+<div class="page-grid one-col">
+  <div class="device">
+    <div class="device-bar">
+      <div class="device-dots"><i></i><i></i><i></i></div>
+      <span class="device-name">submit.html — Share a Whisper</span>
+      <span class="badge-tag bt-user">USER</span>
+    </div>
+
+    <div class="ww-header">
+      <div class="ww-logo"><span>💬</span><span>Wall of Whispers</span></div>
+      <div class="ww-nav-actions">
+        <button class="icon-btn">🔔</button>
+        <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" class="avatar-btn" alt="">
+      </div>
+    </div>
+
+    <div class="submit-wrap">
+      <div class="submit-hero">
+        <h2>✨ Share a Whisper</h2>
+        <p>Your identity stays anonymous — always.</p>
+      </div>
+
+      <div style="font-size:13px;font-weight:700;color:var(--text-dark);margin-bottom:10px;">Choose Post Type</div>
+      <div class="type-grid">
+        <div class="type-card sel"><div class="tc-emoji">🤫</div><div class="tc-label">Confession</div></div>
+        <div class="type-card"><div class="tc-emoji">❓</div><div class="tc-label">Question</div></div>
+        <div class="type-card"><div class="tc-emoji">😤</div><div class="tc-label">Rant</div></div>
+        <div class="type-card"><div class="tc-emoji">📖</div><div class="tc-label">Story</div></div>
+        <div class="type-card"><div class="tc-emoji">💡</div><div class="tc-label">Advice</div></div>
+        <div class="type-card"><div class="tc-emoji">🔥</div><div class="tc-label">Hot Take</div></div>
+        <div class="type-card"><div class="tc-emoji">🙏</div><div class="tc-label">Gratitude</div></div>
+        <div class="type-card"><div class="tc-emoji">😂</div><div class="tc-label">Humor</div></div>
+        <div class="type-card"><div class="tc-emoji">💭</div><div class="tc-label">Venting</div></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Title <span style="color:var(--text-light);font-weight:500;">(required)</span></label>
+        <input class="form-input" value="I've been keeping this secret for two years..." placeholder="Give your whisper a title...">
+        <div class="char-counter">48 / 150</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Your Secret</label>
+        <textarea class="form-input" rows="5" style="resize:vertical;">Tonight I realized that vulnerability isn't weakness — it's the courage to be seen for who we really are. I've been carrying this for so long...</textarea>
+        <div class="char-counter">162 / 2000</div>
+      </div>
+
+      <div class="tips-box">
+        <span>💡</span>
+        <span><strong>Pro tips:</strong> Be honest, be specific, and don't include info that could identify you. The more real it is, the more it resonates.</span>
+      </div>
+
+      <button class="btn-submit">🚀 Share Anonymously</button>
+    </div>
+
+    <div class="ww-bottom-nav">
+      <a class="nav-item"><span class="ni">🏠</span>Home</a>
+      <a class="nav-item"><span class="ni">🔍</span>Explore</a>
+      <a class="nav-item active"><span class="ni">➕</span>Create</a>
+      <a class="nav-item"><span class="ni">💬</span>Messages</a>
+      <a class="nav-item"><img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" style="width:24px;height:24px;border-radius:50%;" alt="">Profile</a>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     5.  NOTIFICATIONS — notifications.html
+══════════════════════════════════════════════════════════ -->
+<div class="section-divider" id="s-notif"><span>05 · Notifications · notifications.html</span></div>
+<div class="page-grid one-col">
+  <div class="device">
+    <div class="device-bar">
+      <div class="device-dots"><i></i><i></i><i></i></div>
+      <span class="device-name">notifications.html — Activity</span>
+      <span class="badge-tag bt-user">USER</span>
+    </div>
+
+    <div class="ww-header">
+      <div class="ww-logo"><span>💬</span><span>Wall of Whispers</span></div>
+      <div class="ww-nav-actions">
+        <button class="icon-btn">🔔<span class="dot"></span></button>
+        <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" class="avatar-btn" alt="">
+      </div>
+    </div>
+
+    <div style="padding:16px 18px;background:#fff;border-bottom:1px solid var(--border-light);display:flex;align-items:center;justify-content:space-between;">
+      <div style="font-size:18px;font-weight:800;color:var(--text-dark);">🔔 Notifications</div>
+      <div style="font-size:12px;color:#667eea;font-weight:700;cursor:pointer;">Mark all read</div>
+    </div>
+
+    <div style="padding:14px 16px;background:var(--bg-light);">
+      <div class="notif-list">
+        <a class="notif-item unread">
+          <div class="notif-icon ni-like">❤️</div>
+          <div class="notif-body">
+            <div class="notif-msg"><strong>MidnightStar</strong> and 23 others liked your whisper</div>
+            <div class="notif-secret">🔐 Sometimes the quietest whispers...</div>
+            <div class="notif-time">● 2 minutes ago</div>
+          </div>
+          <div class="unread-dot"></div>
+        </a>
+        <a class="notif-item unread">
+          <div class="notif-icon ni-comment">💬</div>
+          <div class="notif-body">
+            <div class="notif-msg"><strong>EchoVoice</strong> commented on your whisper</div>
+            <div class="notif-secret">🔐 Sometimes the quietest whispers...</div>
+            <div class="notif-time">● 15 minutes ago</div>
+          </div>
+          <div class="unread-dot"></div>
+        </a>
+        <a class="notif-item unread">
+          <div class="notif-icon ni-follow">👥</div>
+          <div class="notif-body">
+            <div class="notif-msg"><strong>CosmicDrifter</strong> started following you</div>
+            <div class="notif-time">● 1 hour ago</div>
+          </div>
+          <div class="unread-dot"></div>
+        </a>
+        <a class="notif-item">
+          <div class="notif-icon ni-reply">↩️</div>
+          <div class="notif-body">
+            <div class="notif-msg"><strong>WanderlustSoul</strong> replied to your comment</div>
+            <div class="notif-secret">🔐 I've been pretending to like coffee...</div>
+            <div class="notif-time">3 hours ago</div>
+          </div>
+        </a>
+        <a class="notif-item">
+          <div class="notif-icon ni-like">❤️</div>
+          <div class="notif-body">
+            <div class="notif-msg"><strong>SilentObserver</strong> liked your comment</div>
+            <div class="notif-secret">🔐 Found love in the most unexpected...</div>
+            <div class="notif-time">5 hours ago</div>
+          </div>
+        </a>
+        <a class="notif-item">
+          <div class="notif-icon ni-comment">💬</div>
+          <div class="notif-body">
+            <div class="notif-msg"><strong>DreamWeaver</strong> and 5 others commented on your whisper</div>
+            <div class="notif-secret">🔐 My cat judges my life choices...</div>
+            <div class="notif-time">1 day ago</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="ww-bottom-nav">
+      <a class="nav-item"><span class="ni">🏠</span>Home</a>
+      <a class="nav-item"><span class="ni">🔍</span>Explore</a>
+      <a class="nav-item"><span class="ni">➕</span>Create</a>
+      <a class="nav-item active"><span class="ni">🔔</span>Notifs</a>
+      <a class="nav-item"><img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" style="width:24px;height:24px;border-radius:50%;" alt="">Profile</a>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     6 & 7.  PROFILES — side by side
+══════════════════════════════════════════════════════════ -->
+<div class="section-divider" id="s-profile"><span>06–07 · My Profile &amp; Public Profile</span></div>
+<div class="page-grid two-col">
+  <!-- MY PROFILE -->
+  <div class="device">
+    <div class="device-bar">
+      <div class="device-dots"><i></i><i></i><i></i></div>
+      <span class="device-name">profile.html — Own Profile</span>
+      <span class="badge-tag bt-user">USER</span>
+    </div>
+
+    <div class="ww-header">
+      <div class="ww-logo"><span>💬</span><span>Wall of Whispers</span></div>
+      <div class="ww-nav-actions">
+        <button class="icon-btn">⚙️</button>
+        <button class="icon-btn">🔔<span class="dot"></span></button>
+      </div>
+    </div>
+
+    <div class="profile-hero">
+      <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" class="profile-av" alt="">
+      <div class="profile-name">AnonymousDreamer</div>
+      <div class="profile-sub">Whisperer since January 2024</div>
+      <div class="profile-stats">
+        <div class="ps-item"><div class="ps-num">42</div><div class="ps-lbl">Whispers</div></div>
+        <div class="ps-item"><div class="ps-num">1.2K</div><div class="ps-lbl">Followers</div></div>
+        <div class="ps-item"><div class="ps-num">348</div><div class="ps-lbl">Following</div></div>
+        <div class="ps-item"><div class="ps-num">18K</div><div class="ps-lbl">Reactions</div></div>
+      </div>
+    </div>
+
+    <div class="profile-actions-bar">
+      <button class="pa-btn pa-primary">✏️ Edit Profile</button>
+      <button class="pa-btn pa-outline">📤 Share</button>
+    </div>
+
+    <div class="tabs-row">
+      <div class="tab-pill active">📝 My Whispers</div>
+      <div class="tab-pill">❤️ Liked</div>
+      <div class="tab-pill">🔖 Saved</div>
+    </div>
+
+    <div style="padding:14px 16px;display:flex;flex-direction:column;gap:12px;background:var(--bg-light);">
+      <div class="post-card">
+        <div class="post-header">
+          <div class="post-user">
+            <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" class="post-avatar" alt="">
+            <div><span class="post-username">AnonymousDreamer</span><span class="post-time">2 hours ago</span></div>
+          </div>
+          <div class="own-controls">
+            <button class="oc-btn">✏️</button>
+            <button class="oc-btn del">🗑️</button>
+          </div>
+        </div>
+        <div class="post-content">
+          <h3 class="post-title">Sometimes the quietest whispers carry the loudest truths 🌙</h3>
+          <div class="post-tags"><span class="tag general">🌍 General</span></div>
+        </div>
+        <div class="post-stats"><span>❤️ 234</span><span>💬 45 comments</span></div>
+      </div>
+
+      <div class="post-card">
+        <div class="post-header">
+          <div class="post-user">
+            <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" class="post-avatar" alt="">
+            <div><span class="post-username">AnonymousDreamer</span><span class="post-time">3 days ago</span></div>
+          </div>
+          <div class="own-controls">
+            <button class="oc-btn">✏️</button>
+            <button class="oc-btn del">🗑️</button>
+          </div>
+        </div>
+        <div class="post-content">
+          <h3 class="post-title">I still sleep with a stuffed animal at 28 🧸</h3>
+          <div class="post-tags"><span class="tag confession">🤫 Confession</span></div>
+        </div>
+        <div class="post-stats"><span>❤️ 892</span><span>💬 67 comments</span></div>
+      </div>
+    </div>
+
+    <div class="ww-bottom-nav">
+      <a class="nav-item"><span class="ni">🏠</span>Home</a>
+      <a class="nav-item"><span class="ni">🔍</span>Explore</a>
+      <a class="nav-item"><span class="ni">➕</span>Create</a>
+      <a class="nav-item"><span class="ni">🔔</span>Notifs</a>
+      <a class="nav-item active"><img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" style="width:24px;height:24px;border-radius:50%;border:2px solid #667eea;" alt="">Profile</a>
+    </div>
+  </div>
+
+  <!-- PUBLIC PROFILE -->
+  <div class="device" id="s-public">
+    <div class="device-bar">
+      <div class="device-dots"><i></i><i></i><i></i></div>
+      <span class="device-name">public_profile.html</span>
+      <span class="badge-tag bt-pub">PUBLIC</span>
+    </div>
+
+    <div class="ww-header">
+      <div class="ww-logo"><span>💬</span><span>Wall of Whispers</span></div>
+      <div class="ww-nav-actions">
+        <button class="icon-btn">🔔</button>
+        <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" class="avatar-btn" alt="">
+      </div>
+    </div>
+
+    <a class="back-link">← Back</a>
+
+    <div class="profile-hero" style="background:var(--gradient-2);">
+      <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Heart&backgroundColor=ff6b9d" class="profile-av" alt="" style="border-color:rgba(255,255,255,.6);">
+      <div class="profile-name">HeartWhisperer</div>
+      <div class="profile-sub">Whisperer since March 2024</div>
+      <div class="profile-stats">
+        <div class="ps-item"><div class="ps-num">28</div><div class="ps-lbl">Whispers</div></div>
+        <div class="ps-item"><div class="ps-num">890</div><div class="ps-lbl">Followers</div></div>
+        <div class="ps-item"><div class="ps-num">210</div><div class="ps-lbl">Following</div></div>
+      </div>
+    </div>
+
+    <div class="profile-actions-bar">
+      <button class="pa-btn pa-primary">👥 Follow</button>
+      <button class="pa-btn pa-outline">📤 Share</button>
+      <button class="pa-btn pa-outline" style="flex:0;padding:9px 13px;">🚩</button>
+    </div>
+
+    <div class="tabs-row">
+      <div class="tab-pill active">📝 Whispers (28)</div>
+    </div>
+
+    <div style="padding:14px 16px;display:flex;flex-direction:column;gap:12px;background:var(--bg-light);">
+      <div class="post-card">
+        <div class="post-header">
+          <div class="post-user">
+            <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Heart&backgroundColor=ff6b9d" class="post-avatar" alt="">
+            <div><span class="post-username">HeartWhisperer</span><span class="post-time">1 day ago</span></div>
+          </div>
+          <span class="post-menu">⋯</span>
+        </div>
+        <div class="post-content">
+          <h3 class="post-title">Found love in the most unexpected place 💫</h3>
+          <div class="post-tags"><span class="tag love">💕 Love</span></div>
+        </div>
+        <div class="post-stats"><span>❤️ 512</span><span>💬 89 comments</span></div>
+        <div class="post-actions">
+          <button class="action-btn"><span class="emoji">❤️</span><span>Like</span></button>
+          <button class="action-btn"><span class="emoji">💬</span><span>Comment</span></button>
+          <button class="action-btn"><span class="emoji">🔗</span><span>Share</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ww-bottom-nav">
+      <a class="nav-item"><span class="ni">🏠</span>Home</a>
+      <a class="nav-item"><span class="ni">🔍</span>Explore</a>
+      <a class="nav-item"><span class="ni">➕</span>Create</a>
+      <a class="nav-item"><span class="ni">🔔</span>Notifs</a>
+      <a class="nav-item active"><img src="https://api.dicebear.com/7.x/adventurer/svg?seed=DemoUser&backgroundColor=667eea" style="width:24px;height:24px;border-radius:50%;" alt="">Profile</a>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     8 & 9.  AUTH — Login & Signup side by side
+══════════════════════════════════════════════════════════ -->
+<div class="section-divider" id="s-auth"><span>08–09 · Auth · login.html &amp; signup.html</span></div>
+<div class="page-grid two-col">
+  <!-- LOGIN -->
+  <div class="device">
+    <div class="device-bar">
+      <div class="device-dots"><i></i><i></i><i></i></div>
+      <span class="device-name">login.html</span>
+      <span class="badge-tag bt-auth">AUTH</span>
+    </div>
+    <div class="ww-header"><div class="ww-logo"><span>💬</span><span>Wall of Whispers</span></div></div>
+    <div class="form-wrap">
+      <div class="form-card">
+        <div class="form-icon" style="background:var(--gradient-1);">🔐</div>
+        <div class="form-title">Welcome Back</div>
+        <div class="form-sub">Sign in to your anonymous identity</div>
+
+        <div class="form-group">
+          <label class="form-label">Your Identity</label>
+          <input class="form-input" placeholder="Enter your anonymous identity" value="AnonymousDreamer">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="form-input-pw">
+            <input class="form-input" type="password" placeholder="Enter your password" value="••••••••" style="padding-right:42px;">
+            <button class="toggle-eye">👁️</button>
+          </div>
+        </div>
+
+        <button class="btn-submit">🔓 Login</button>
+
+        <div class="divider"><span>New here?</span></div>
+        <a class="btn-outline" href="#">✨ Create an anonymous identity</a>
+
+        <div style="text-align:center;margin-top:16px;">
+          <a href="#" style="color:var(--text-light);font-size:13px;text-decoration:none;">← Back to Home</a>
+        </div>
+      </div>
+    </div>
+    <div class="ww-bottom-nav">
+      <a class="nav-item"><span class="ni">🏠</span>Home</a>
+      <a class="nav-item active"><span class="ni">🔐</span>Login</a>
+      <a class="nav-item"><span class="ni">✨</span>Sign Up</a>
+    </div>
+  </div>
+
+  <!-- SIGNUP -->
+  <div class="device">
+    <div class="device-bar">
+      <div class="device-dots"><i></i><i></i><i></i></div>
+      <span class="device-name">signup.html</span>
+      <span class="badge-tag bt-auth">AUTH</span>
+    </div>
+    <div class="ww-header"><div class="ww-logo"><span>💬</span><span>Wall of Whispers</span></div></div>
+    <div class="form-wrap">
+      <div class="form-card">
+        <div class="form-icon" style="background:var(--gradient-4);">🎭</div>
+        <div class="form-title">Create Your Identity</div>
+        <div class="form-sub">Join the anonymous community today</div>
+
+        <div class="identity-box">
+          <button class="reload-btn">🔄</button>
+          <div class="identity-label">Your Anonymous Identity</div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px;">
+            <span style="font-size:22px;">🎭</span>
+            <div class="identity-name">CosmicDrifter</div>
+          </div>
+          <div class="identity-hint">This is your unique identifier — remember it!<br>Click 🔄 to generate a new one.</div>
+        </div>
+
+        <input type="hidden" value="CosmicDrifter">
+
+        <div class="form-group">
+          <label class="form-label">Create Password</label>
+          <div class="form-input-pw">
+            <input class="form-input" type="password" placeholder="Choose a strong password (min 6 chars)" style="padding-right:42px;">
+            <button class="toggle-eye">👁️</button>
+          </div>
+          <div style="font-size:12px;color:var(--text-light);margin-top:5px;">Use a secure password to protect your identity</div>
+        </div>
+
+        <button class="btn-submit">🚀 Create Account</button>
+        <div class="divider"><span>Already have an identity?</span></div>
+        <a class="btn-outline" href="#">🔓 Sign in instead</a>
+      </div>
+
+      <div class="privacy-note">
+        <span class="pn-icon">🔒</span>
+        <div>
+          <div class="pn-title">Privacy First</div>
+          <div class="pn-text">Your identity is anonymous and secure. We never share your information.</div>
+        </div>
+      </div>
+    </div>
+    <div class="ww-bottom-nav">
+      <a class="nav-item"><span class="ni">🏠</span>Home</a>
+      <a class="nav-item"><span class="ni">🔐</span>Login</a>
+      <a class="nav-item active"><span class="ni">✨</span>Sign Up</a>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     10. ADMIN LOGIN
+══════════════════════════════════════════════════════════ -->
+<div class="section-divider" id="s-admin"><span>10–12 · Admin · admin_login / admin_dashboard / admin_user_secret</span></div>
+<div class="page-grid two-col">
+  <div class="device">
+    <div class="device-bar">
+      <div class="device-dots"><i></i><i></i><i></i></div>
+      <span class="device-name">admin_login.html</span>
+      <span class="badge-tag bt-adm">ADMIN</span>
+    </div>
+    <div class="ww-header"><div class="ww-logo"><span>💬</span><span>Wall of Whispers</span></div></div>
+    <div class="form-wrap">
+      <div class="form-card" style="border-top:3px solid var(--coral);">
+        <div class="form-icon" style="background:linear-gradient(135deg,#f5576c,#f093fb);">🛡️</div>
+        <div class="form-title">Admin Access</div>
+        <div class="form-sub">Restricted — Authorised personnel only</div>
+
+        <div class="warn-box">
+          <span style="font-size:20px;">⚠️</span>
+          <div>
+            <div class="warn-title">Administrator Login</div>
+            <div class="warn-text">All access attempts are logged and monitored.</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">🛡️ Admin Username</label>
+          <input class="form-input" placeholder="Enter admin username">
+        </div>
+        <div class="form-group">
+          <label class="form-label">🔑 Admin Password</label>
+          <div class="form-input-pw">
+            <input class="form-input" type="password" placeholder="Enter admin password" style="padding-right:42px;">
+            <button class="toggle-eye">👁️</button>
+          </div>
+        </div>
+
+        <button class="btn-submit coral">🚪 Access Dashboard</button>
+
+        <div style="text-align:center;margin-top:14px;">
+          <a href="#" style="color:var(--text-light);font-size:13px;text-decoration:none;">← Back to Secrets</a>
+        </div>
+      </div>
+
+      <div class="privacy-note" style="border-left:3px solid var(--coral);margin-top:12px;">
+        <span class="pn-icon">ℹ️</span>
+        <div>
+          <div class="pn-title">Security Notice</div>
+          <div class="pn-text">Unauthorised access attempts will be reported and may result in legal action.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD + USER SECRETS stacked -->
+  <div style="display:flex;flex-direction:column;gap:28px;">
+    <!-- DASHBOARD -->
+    <div class="device">
+      <div class="device-bar">
+        <div class="device-dots"><i></i><i></i><i></i></div>
+        <span class="device-name">admin_dashboard.html</span>
+        <span class="badge-tag bt-adm">ADMIN</span>
+      </div>
+
+      <div class="ww-header" style="padding:10px 16px;">
+        <div class="ww-logo" style="font-size:20px;">🛡️ Admin Panel</div>
+        <button class="logout-btn">🚪 Logout</button>
+      </div>
+
+      <div class="admin-header-bar">
+        <div>
+          <div class="admin-title">Admin Dashboard</div>
+          <div class="admin-sub">Manage users, secrets, and reports</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num">1,247</div>
+          <div class="stat-lbl">👥 Total Users</div>
+        </div>
+        <div class="stat-card coral-top">
+          <div class="stat-num coral">12</div>
+          <div class="stat-lbl">🚩 Reports</div>
+        </div>
+        <div class="stat-card green-top">
+          <div class="stat-num green">Active</div>
+          <div class="stat-lbl">✅ System</div>
+        </div>
+      </div>
+
+      <div class="section-hdr">
+        <div class="sh-title">🚩 Recent Reports <span class="sh-count">12</span></div>
+      </div>
+
+      <div class="report-card">
+        <div class="report-type-badge">COMMENT REPORT</div>
+        <div class="report-title">Sometimes the quietest whispers...</div>
+        <div class="report-reason"><strong>Reason:</strong> Harassment / bullying in comments</div>
+        <div class="report-time">🕐 5 minutes ago</div>
+        <div class="report-actions">
+          <button class="ra-btn ra-view">👁️ View Secret</button>
+          <button class="ra-btn ra-dismiss">✖️ Dismiss</button>
+          <button class="ra-btn ra-delete">🗑️ Delete Comment</button>
+        </div>
+      </div>
+
+      <div class="report-card">
+        <div class="report-type-badge">SECRET REPORT</div>
+        <div class="report-title">Found love in the most unexpected place...</div>
+        <div class="report-reason"><strong>Reason:</strong> Spam / promotional content</div>
+        <div class="report-time">🕐 2 hours ago</div>
+        <div class="report-actions">
+          <button class="ra-btn ra-view">👁️ View</button>
+          <button class="ra-btn ra-dismiss">✖️ Dismiss</button>
+          <button class="ra-btn ra-delete">🗑️ Delete</button>
+        </div>
+      </div>
+
+      <div class="section-hdr">
+        <div class="sh-title">👥 Recent Users <span class="sh-count">1,247</span></div>
+      </div>
+
+      <div class="user-row">
+        <div class="ur-left">
+          <div class="ur-av">🎭</div>
+          <div><div class="ur-name">AnonymousDreamer</div><div class="ur-id">User ID: 1042</div></div>
+        </div>
+        <button class="view-secrets-btn">👁️ View Secrets</button>
+      </div>
+      <div class="user-row">
+        <div class="ur-left">
+          <div class="ur-av" style="background:var(--gradient-2);">🎭</div>
+          <div><div class="ur-name">HeartWhisperer</div><div class="ur-id">User ID: 1089</div></div>
+        </div>
+        <button class="view-secrets-btn">👁️ View Secrets</button>
+      </div>
+      <div class="user-row">
+        <div class="ur-left">
+          <div class="ur-av" style="background:var(--gradient-4);">🎭</div>
+          <div><div class="ur-name">SecretKeeper</div><div class="ur-id">User ID: 1124</div></div>
+        </div>
+        <button class="view-secrets-btn">👁️ View Secrets</button>
+      </div>
+    </div>
+
+    <!-- ADMIN USER SECRET -->
+    <div class="device">
+      <div class="device-bar">
+        <div class="device-dots"><i></i><i></i><i></i></div>
+        <span class="device-name">admin_user_secret.html</span>
+        <span class="badge-tag bt-adm">ADMIN</span>
+      </div>
+
+      <div class="ww-header" style="padding:10px 16px;">
+        <div class="ww-logo" style="font-size:20px;">🛡️ Admin Panel</div>
+        <button class="logout-btn">🚪 Logout</button>
+      </div>
+
+      <a class="back-link">← Back to Admin Dashboard</a>
+
+      <div style="background:var(--gradient-1);padding:18px;color:#fff;display:flex;align-items:center;gap:14px;">
+        <div style="width:60px;height:60px;border-radius:50%;border:3px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:28px;background:rgba(255,255,255,.15);">🎭</div>
+        <div>
+          <div style="font-size:20px;font-weight:800;">AnonymousDreamer</div>
+          <div style="font-size:12px;opacity:.8;margin-top:2px;">👤 All secrets by this user</div>
+        </div>
+      </div>
+
+      <div class="section-hdr">
+        <div class="sh-title">🔐 All Secrets <span class="sh-count">42</span></div>
+      </div>
+
+      <div class="user-row">
+        <div class="ur-left" style="flex:1;">
+          <div style="min-width:0;">
+            <div class="ur-name">Sometimes the quietest whispers carry the loudest truths</div>
+            <div class="ur-id">🌍 General · 2 hours ago</div>
+          </div>
+        </div>
+        <a style="padding:5px 12px;background:var(--gradient-1);color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;text-decoration:none;">👁️ View</a>
+      </div>
+      <div class="user-row">
+        <div class="ur-left" style="flex:1;">
+          <div style="min-width:0;">
+            <div class="ur-name">I still sleep with a stuffed animal at 28</div>
+            <div class="ur-id">🤫 Confession · 3 days ago</div>
+          </div>
+        </div>
+        <a style="padding:5px 12px;background:var(--gradient-1);color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;text-decoration:none;">👁️ View</a>
+      </div>
+      <div class="user-row">
+        <div class="ur-left" style="flex:1;">
+          <div style="min-width:0;">
+            <div class="ur-name">My manager doesn't know I've been job hunting for 6 months</div>
+            <div class="ur-id">💼 Work · 1 week ago</div>
+          </div>
+        </div>
+        <a style="padding:5px 12px;background:var(--gradient-1);color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;text-decoration:none;">👁️ View</a>
+      </div>
+    </div>
+  </div><!-- /stacked admin col -->
+</div><!-- /admin grid -->
+
+
+<!-- ══════════════════════════════════════════════════════════
+     DESIGN SYSTEM REFERENCE
+══════════════════════════════════════════════════════════ -->
+<div class="ds-panel">
+  <div class="ds-card">
+    <div class="ds-title">🎨 Design System Reference</div>
+    <div class="ds-grid">
+
+      <div>
+        <div class="ds-subtitle">Color Palette</div>
+        <div class="color-swatch"><div class="swatch" style="background:var(--gradient-1);"></div><span class="swatch-label">Primary Gradient (#667eea → #764ba2)</span></div>
+        <div class="color-swatch"><div class="swatch" style="background:var(--gradient-2);"></div><span class="swatch-label">Pink Gradient (#f093fb → #f5576c)</span></div>
+        <div class="color-swatch"><div class="swatch" style="background:var(--gradient-4);"></div><span class="swatch-label">Teal Gradient (#43e97b → #38f9d7)</span></div>
+        <div class="color-swatch"><div class="swatch" style="background:var(--gradient-5);"></div><span class="swatch-label">Warm Gradient (#fa709a → #fee140)</span></div>
+        <div class="color-swatch"><div class="swatch" style="background:#f5576c;border-radius:7px;"></div><span class="swatch-label">Coral — Admin / Danger</span></div>
+        <div class="color-swatch"><div class="swatch" style="background:#6bcfbc;border-radius:7px;"></div><span class="swatch-label">Teal — Unread / General</span></div>
+        <div class="color-swatch"><div class="swatch" style="background:#a685e2;border-radius:7px;"></div><span class="swatch-label">Purple — Confession tag</span></div>
+        <div class="color-swatch"><div class="swatch" style="background:#ffc93c;border-radius:7px;"></div><span class="swatch-label">Gold — Trending / Info</span></div>
+      </div>
+
+      <div>
+        <div class="ds-subtitle">Typography</div>
+        <div style="font-family:'Caveat',cursive;font-size:28px;font-weight:700;background:var(--gradient-1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;">Caveat — Logo</div>
+        <div style="font-size:18px;font-weight:800;color:var(--text-dark);margin-bottom:4px;">Plus Jakarta 800 — Headings</div>
+        <div style="font-size:15px;font-weight:700;color:var(--text-dark);margin-bottom:4px;">Plus Jakarta 700 — Sub-headings</div>
+        <div style="font-size:14px;font-weight:600;color:var(--text-medium);margin-bottom:4px;">Plus Jakarta 600 — Body text</div>
+        <div style="font-size:12px;font-weight:500;color:var(--text-light);">Plus Jakarta 500 — Meta / captions</div>
+      </div>
+
+      <div>
+        <div class="ds-subtitle">Components</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <button class="btn-submit" style="font-size:13px;padding:10px;">Primary Button</button>
+          <a class="btn-outline" style="font-size:13px;padding:9px;margin:0;">Outline Button</a>
+          <div class="filter-section" style="padding:0;">
+            <div class="filter-pill active">✨ Active</div>
+            <div class="filter-pill">Inactive</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <span class="tag love">💕 Love</span>
+            <span class="tag confession">🤫 Confession</span>
+            <span class="tag funny">😂 Funny</span>
+            <span class="tag general">🌍 General</span>
+            <span class="tag work">💼 Work</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="ds-subtitle">Page Access Map</div>
+        <div style="display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--text-medium);">
+          <div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#6bcfbc;margin-right:7px;"></span><strong>Public</strong> — index, detail, trending, category, public_profile</div>
+          <div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#a685e2;margin-right:7px;"></span><strong>Auth</strong> — login, signup</div>
+          <div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#4d96ff;margin-right:7px;"></span><strong>User</strong> — profile, submit, notifications</div>
+          <div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f5576c;margin-right:7px;"></span><strong>Admin</strong> — admin_login, admin_dashboard, admin_user_secret</div>
+        </div>
+        <div style="margin-top:14px;font-size:12px;color:var(--text-light);">
+          <div style="font-weight:700;margin-bottom:5px;">Backend routes referenced:</div>
+          /api/secrets · /trending_data · /api/new-identity<br>
+          /secret/&lt;slug&gt; · url_for('home') · url_for('login')<br>
+          url_for('admin_dashboard') · dismiss_report · delete_secret
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Filter pill toggle
+  document.querySelectorAll('.filter-section').forEach(sec => {
+    sec.querySelectorAll('.filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        sec.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+      });
+    });
+  });
+
+  // Like toggle
+  document.querySelectorAll('.action-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      if (this.textContent.includes('Like') || this.textContent.includes('Liked') || this.textContent.includes('Haha')) {
+        this.classList.toggle('liked');
+      }
+    });
+  });
+
+  // Reaction pill toggle
+  document.querySelectorAll('.react-pill').forEach(pill => {
+    pill.addEventListener('click', function() {
+      this.closest('.reaction-pills').querySelectorAll('.react-pill').forEach(p => p.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Type card select
+  document.querySelectorAll('.type-grid').forEach(grid => {
+    grid.querySelectorAll('.type-card').forEach(card => {
+      card.addEventListener('click', () => {
+        grid.querySelectorAll('.type-card').forEach(c => c.classList.remove('sel'));
+        card.classList.add('sel');
+      });
+    });
+  });
+
+  // Follow button
+  document.querySelectorAll('.follow-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const isFollowing = this.textContent === 'Following ✓';
+      this.textContent = isFollowing ? 'Follow' : 'Following ✓';
+      this.style.background = isFollowing ? '#667eea' : '#e2e8f0';
+      this.style.color = isFollowing ? '#fff' : 'var(--text-medium)';
+    });
+  });
+
+  // Follow profile btn
+  document.querySelectorAll('.pa-btn.pa-primary').forEach(btn => {
+    if (btn.textContent.includes('Follow')) {
+      btn.addEventListener('click', function() {
+        const following = this.textContent.includes('Following');
+        this.textContent = following ? '👥 Follow' : '✅ Following';
+      });
+    }
+  });
+
+  // Tabs
+  document.querySelectorAll('.tabs-row').forEach(row => {
+    row.querySelectorAll('.tab-pill').forEach(tab => {
+      tab.addEventListener('click', () => {
+        row.querySelectorAll('.tab-pill').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+      });
+    });
+  });
+
+  // Password toggle
+  document.querySelectorAll('.toggle-eye').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const inp = this.previousElementSibling;
+      if (inp && inp.type === 'password') {
+        inp.type = 'text';
+        this.textContent = '🙈';
+      } else if (inp) {
+        inp.type = 'password';
+        this.textContent = '👁️';
+      }
+    });
+  });
+</script>
+</body>
+</html>

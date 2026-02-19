@@ -1,198 +1,68 @@
 {% extends "base.html" %}
 
-{% block title %}{{ category }} Secrets - Secret Platform{% endblock %}
+{% block title %}{{ category }} — Wall of Whispers{% endblock %}
 
 {% block content %}
-<div style="animation: fadeInUp 0.6s ease;">
-    <!-- Back Button -->
-    <div style="margin-bottom: 2rem;">
-        <a href="{{ url_for('home') }}" style="color: var(--slate); text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500;">
-            <span>←</span>
-            <span>Back to All Secrets</span>
-        </a>
-    </div>
-
-    <!-- Category Header -->
-    <div class="card" style="margin-bottom: 2rem; 
-        {% if category == 'General' %}border-left-color: var(--ocean);
-        {% elif category == 'Love' %}border-left-color: var(--coral);
-        {% elif category == 'Confession' %}border-left-color: var(--midnight);
-        {% elif category == 'Funny' %}border-left-color: var(--gold);
-        {% elif category == 'Sad' %}border-left-color: var(--slate);
-        {% elif category == 'Work' %}border-left-color: var(--ocean);
-        {% endif %}">
-        <div style="display: flex; align-items: center; gap: 1.5rem;">
-            <div style="width: 80px; height: 80px; 
-                {% if category == 'General' %}background: rgba(78, 205, 196, 0.15); border: 3px solid var(--ocean);
-                {% elif category == 'Love' %}background: rgba(255, 107, 107, 0.15); border: 3px solid var(--coral);
-                {% elif category == 'Confession' %}background: rgba(30, 58, 95, 0.15); border: 3px solid var(--midnight);
-                {% elif category == 'Funny' %}background: rgba(255, 217, 61, 0.15); border: 3px solid var(--gold);
-                {% elif category == 'Sad' %}background: rgba(45, 45, 45, 0.15); border: 3px solid var(--slate);
-                {% elif category == 'Work' %}background: rgba(78, 205, 196, 0.15); border: 3px solid var(--ocean);
-                {% endif %}
-                border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">
-                {% if category == 'General' %}🌍
-                {% elif category == 'Love' %}💕
-                {% elif category == 'Confession' %}🤫
-                {% elif category == 'Funny' %}😂
-                {% elif category == 'Sad' %}😢
-                {% elif category == 'Work' %}💼
-                {% endif %}
-            </div>
-            <div>
-                <h1 style="font-family: 'DM Serif Display', serif; font-size: clamp(1.75rem, 4vw, 2.5rem); color: var(--midnight); margin-bottom: 0.25rem;">
-                    {{ category }} Secrets
-                </h1>
-                <p style="color: var(--slate);">Explore all {{ category|lower }} category secrets</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Secrets Container -->
-    <div id="secrets-container">
-        <!-- Secrets will be loaded here via JavaScript -->
-    </div>
-
-    <!-- Loading Indicator -->
-    <div id="loading" class="loading" style="display: none;">
-        <div class="spinner"></div>
-        <p style="margin-top: 1rem; font-weight: 500;">Loading more secrets...</p>
-    </div>
-
-    <!-- End Message -->
-    <div id="end" class="card" style="text-align: center; display: none; border-left-color: var(--ocean);">
-        <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">✅</span>
-        <h3 class="card-title" style="margin: 0;">You've reached the end of {{ category }} secrets!</h3>
-        <p style="color: var(--slate); margin-top: 0.5rem;">Check back later for more content.</p>
-    </div>
-</div>
-
+{# Backwards-compat redirect page for old /category/<cat> URLs → /?post_type=<cat> #}
 <script>
-    // Timezone conversion utilities
-    function formatTimestamp(utcTimestampStr) {
-        try {
-            const utcDate = new Date(utcTimestampStr.replace(' ', 'T') + 'Z');
-            return utcDate.toLocaleString('en-US', {
-                month: 'short', day: '2-digit', year: 'numeric',
-                hour: '2-digit', minute: '2-digit', hour12: true
-            });
-        } catch (e) { return utcTimestampStr; }
-    }
-
-    function formatRelativeTime(utcTimestampStr) {
-        try {
-            const utcDate = new Date(utcTimestampStr.replace(' ', 'T') + 'Z');
-            const now = new Date();
-            const diffSeconds = Math.floor((now - utcDate) / 1000);
-            
-            if (diffSeconds < 60) return "just now";
-            else if (diffSeconds < 3600) {
-                const minutes = Math.floor(diffSeconds / 60);
-                return `${minutes} minute${minutes !== 1 ? 's' : ''} ago`;
-            } else if (diffSeconds < 86400) {
-                const hours = Math.floor(diffSeconds / 3600);
-                return `${hours} hour${hours !== 1 ? 's' : ''} ago`;
-            } else if (diffSeconds < 604800) {
-                const days = Math.floor(diffSeconds / 86400);
-                return `${days} day${days !== 1 ? 's' : ''} ago`;
-            } else if (diffSeconds < 2592000) {
-                const weeks = Math.floor(diffSeconds / 604800);
-                return `${weeks} week${weeks !== 1 ? 's' : ''} ago`;
-            } else if (diffSeconds < 31536000) {
-                const months = Math.floor(diffSeconds / 2592000);
-                return `${months} month${months !== 1 ? 's' : ''} ago`;
-            } else {
-                const years = Math.floor(diffSeconds / 31536000);
-                return `${years} year${years !== 1 ? 's' : ''} ago`;
-            }
-        } catch (e) { return utcTimestampStr; }
-    }
-
-    let page = 1;
-    let loading = false;
-    let endReached = false;
-
-    async function loadCategory() {
-        if (loading || endReached) return;
-        loading = true;
-        document.getElementById("loading").style.display = "block";
-
-        const response = await fetch(`/category/{{ category }}?page=${page}`);
-        const data = await response.json();
-
-        const container = document.getElementById("secrets-container");
-
-        if (data.secrets.length === 0) {
-            endReached = true;
-            document.getElementById("end").style.display = "block";
-        } else {
-            data.secrets.forEach(secret => {
-                const div = document.createElement("div");
-                div.className = "card";
-                
-                const categoryColors = {
-                    'General': 'general',
-                    'Love': 'love',
-                    'Confession': 'confession',
-                    'Funny': 'funny',
-                    'Sad': 'sad',
-                    'Work': 'work'
-                };
-                
-                const categoryClass = categoryColors[secret.category] || 'general';
-                const categoryEmojis = {
-                    'General': '🌍',
-                    'Love': '💕',
-                    'Confession': '🤫',
-                    'Funny': '😂',
-                    'Sad': '😢',
-                    'Work': '💼'
-                };
-                
-                const borderColors = {
-                    'General': '--ocean',
-                    'Love': '--coral',
-                    'Confession': '--midnight',
-                    'Funny': '--gold',
-                    'Sad': '--slate',
-                    'Work': '--ocean'
-                };
-                
-                div.style.borderLeftColor = `var(${borderColors[secret.category] || '--ocean'})`;
-                
-                div.innerHTML = `
-                    <a href="/secret/${secret.id}" style="text-decoration: none; color: inherit; display: block;">
-                        <h3 class="card-title" style="margin-bottom: 1rem;">
-                            ${secret.title}
-                        </h3>
-                        <div class="card-meta">
-                            <span class="category-tag ${categoryClass}">
-                                ${categoryEmojis[secret.category] || '🌍'} ${secret.category}
-                            </span>
-                            <span style="display: flex; align-items: center; gap: 0.25rem;">
-                                <span>👤</span>
-                                <span>${secret.posted_by}</span>
-                            </span>
-                        </div>
-                    </a>
-                `;
-                container.appendChild(div);
-            });
-            page++;
-        }
-
-        loading = false;
-        document.getElementById("loading").style.display = "none";
-    }
-
-    // Load first batch
-    loadCategory();
-
-    // Infinite scroll
-    window.addEventListener("scroll", () => {
-        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) {
-            loadCategory();
-        }
-    });
+    window.location.replace("/?post_type={{ category | urlencode }}");
 </script>
+
+<style>
+    :root {
+        --bg-light: #f8f9fa;
+        --text-medium: #4a5568;
+        --text-light: #718096;
+        --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --border-light: #e2e8f0;
+        --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+    }
+
+    .redirect-page {
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        padding: 60px 24px;
+        background: #fff;
+        border: 1px solid var(--border-light);
+        border-radius: 16px;
+        box-shadow: var(--shadow-md);
+        text-align: center;
+        max-width: 400px;
+        margin: 40px auto;
+        animation: fadeUp .4s ease both;
+    }
+    @keyframes fadeUp {
+        from { opacity:0; transform:translateY(16px); }
+        to   { opacity:1; transform:none; }
+    }
+
+    .spinner {
+        width: 44px; height: 44px;
+        border: 3px solid var(--border-light);
+        border-top-color: #667eea;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .redirect-text { font-size: 15px; color: var(--text-medium); font-weight: 600; margin-bottom: 6px; }
+    .redirect-sub  { font-size: 13px; color: var(--text-light); margin-bottom: 14px; }
+    .redirect-link {
+        font-size: 13px; color: #667eea; font-weight: 700;
+        text-decoration: none; display: inline-block;
+        padding: 8px 18px; border: 2px solid #667eea;
+        border-radius: 20px; transition: all .18s;
+    }
+    .redirect-link:hover { background: #667eea; color: #fff; }
+</style>
+
+<div class="redirect-page">
+    <div class="spinner"></div>
+    <div class="redirect-text">Redirecting…</div>
+    <div class="redirect-sub">Taking you to <strong>{{ category }}</strong> whispers</div>
+    <a href="/?post_type={{ category | urlencode }}" class="redirect-link">
+        Click here if not redirected
+    </a>
+</div>
 {% endblock %}

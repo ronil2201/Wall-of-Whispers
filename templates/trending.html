@@ -1,178 +1,326 @@
 {% extends "base.html" %}
 
-{% block title %}Trending Secrets - Secret Platform{% endblock %}
+{% block title %}Trending · Wall of Whispers{% endblock %}
+
+{% block extra_styles %}
+:root {
+  --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --border-light: #e2e8f0;
+  --bg-light: #f8f9fa;
+  --text-dark: #1a1a1a;
+  --text-medium: #4a5568;
+  --text-light: #718096;
+  --ww-love: #ff6b9d;
+  --ww-confession: #a685e2;
+  --ww-funny: #ffab73;
+  --ww-general: #6bcfbc;
+  --ww-work: #4d96ff;
+  --ww-happy: #ffc93c;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,.12);
+}
+
+.ww-trending-wrap { animation: fadeUp .5s ease; }
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* Trending heading */
+.trending-heading {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 12px;
+}
+
+/* Medal card */
+.medal-card {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: visible;
+  transition: all .3s;
+}
+.medal-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+.medal-badge {
+  position: absolute;
+  top: -10px; right: 12px;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 4px 10px rgba(0,0,0,.18);
+}
+.gold   { background: linear-gradient(135deg,#ffd700,#ffed4e); }
+.silver { background: linear-gradient(135deg,#c0c0c0,#999); }
+.bronze { background: linear-gradient(135deg,#cd7f32,#a0522d); }
+
+/* Post card (regular feed items) */
+.post-card {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: all .3s;
+  margin-bottom: 10px;
+  animation: fadeUp .4s ease both;
+}
+.post-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+
+.post-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 14px 0;
+}
+.post-user { display: flex; align-items: center; gap: 10px; }
+.post-avatar { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border-light); object-fit: cover; }
+.post-username { font-weight: 700; font-size: 13px; display: block; color: var(--text-dark); }
+.post-time { font-size: 11px; color: var(--text-light); }
+
+.post-content { padding: 8px 14px 10px; }
+.post-title { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px; line-height: 1.4; }
+
+.post-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.ww-tag {
+  padding: 4px 11px; border-radius: 16px;
+  font-size: 12px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.ww-tag.love       { background: rgba(255,107,157,.15); color: var(--ww-love); }
+.ww-tag.confession { background: rgba(166,133,226,.15); color: var(--ww-confession); }
+.ww-tag.funny      { background: rgba(255,171,115,.15); color: #ff8c42; }
+.ww-tag.general    { background: rgba(107,207,188,.15); color: var(--ww-general); }
+.ww-tag.work       { background: rgba(77,150,255,.15);  color: var(--ww-work); }
+.ww-tag.mood       { background: linear-gradient(135deg,rgba(245,87,108,.12),rgba(240,147,251,.12)); color: #f5576c; border: 1.5px solid rgba(245,87,108,.25); }
+
+.post-stats {
+  padding: 8px 16px;
+  display: flex; justify-content: space-between;
+  font-size: 13px; color: var(--text-light);
+  border-top: 1px solid var(--bg-light);
+}
+.post-actions {
+  padding: 4px 8px 10px;
+  display: flex; justify-content: space-around;
+  border-top: 1px solid var(--bg-light);
+}
+.action-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 14px; background: transparent;
+  border: none; border-radius: 8px;
+  font-size: 13px; font-weight: 600;
+  color: var(--text-medium); cursor: pointer;
+  transition: all .18s; font-family: inherit;
+}
+.action-btn:hover { background: var(--bg-light); }
+
+/* Post type badge */
+.post-type-badge {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 3px 9px; border-radius: 20px;
+  font-size: 0.78rem; font-weight: 700;
+  border: 1.5px solid;
+  white-space: nowrap;
+}
+.pt-confession { background:rgba(166,133,226,.15); border-color:var(--ww-confession); color:var(--ww-confession); }
+.pt-question   { background:rgba(77,150,255,.12);  border-color:var(--ww-work);       color:var(--ww-work); }
+.pt-rant       { background:rgba(245,87,108,.12);  border-color:#f5576c;              color:#f5576c; }
+.pt-story      { background:rgba(255,201,60,.15);  border-color:var(--ww-happy);      color:#e6a800; }
+.pt-advice     { background:rgba(107,207,188,.12); border-color:var(--ww-general);    color:var(--ww-general); }
+.pt-hot-take   { background:rgba(255,107,157,.12); border-color:var(--ww-love);       color:var(--ww-love); }
+.pt-gratitude  { background:rgba(107,207,188,.12); border-color:var(--ww-general);    color:var(--ww-general); }
+.pt-humor      { background:rgba(255,171,115,.15); border-color:#ff8c42;              color:#ff8c42; }
+.pt-venting    { background:rgba(166,133,226,.1);  border-color:var(--ww-confession); color:var(--ww-confession); }
+.pt-update     { background:rgba(77,150,255,.1);   border-color:var(--ww-work);       color:var(--ww-work); }
+.pt-default    { background:rgba(107,207,188,.12); border-color:var(--ww-general);    color:var(--ww-general); }
+
+/* Loading / End */
+.ww-loading { display:flex;flex-direction:column;align-items:center;padding:2rem;gap:12px;color:var(--text-light); }
+.ww-spinner {
+  width:36px;height:36px;
+  border:3px solid var(--border-light);
+  border-top-color:#667eea;
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+
+.ww-end-card {
+  background:#fff;
+  border:1px solid var(--border-light);
+  border-left:4px solid var(--ww-general);
+  border-radius:12px;
+  padding:2rem;text-align:center;
+  box-shadow:var(--shadow-sm);
+}
+.credits-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  background: linear-gradient(135deg, rgba(102,126,234,.12), rgba(118,75,162,.12));
+  border: 1.5px solid rgba(102,126,234,.25);
+  color: #667eea;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ww-end-card .big-emoji { font-size:2.5rem;margin-bottom:10px;display:block; }
+.ww-end-card h3 { font-size:16px;font-weight:800;color:var(--text-dark);margin-bottom:4px; }
+.ww-end-card p  { font-size:13px;color:var(--text-light); }
+{% endblock %}
 
 {% block content %}
-<div style="animation: fadeInUp 0.6s ease;">
-    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-        <span style="font-size: 3rem;">🔥</span>
-        <div>
-            <h2 class="page-title" style="margin-bottom: 0.25rem;">Trending Secrets</h2>
-            <p class="page-subtitle" style="margin-bottom: 0;">The hottest secrets from the last 7 days</p>
-        </div>
-    </div>
+<div class="ww-trending-wrap">
 
-    <!-- Info Card -->
-    <div class="card" style="border-left-color: var(--gold); margin-bottom: 2rem;">
-        <div style="display: flex; align-items: start; gap: 1rem;">
-            <span style="font-size: 1.5rem;">ℹ️</span>
-            <div>
-                <h4 style="font-weight: 600; color: var(--midnight); margin-bottom: 0.5rem;">
-                    What's Trending?
-                </h4>
-                <p style="color: var(--slate); margin: 0;">
-                    Secrets ranked by engagement: likes, comments, and hype from the past week.
-                </p>
-            </div>
-        </div>
-    </div>
+  <!-- Heading -->
+  <p class="trending-heading">🔥 Trending</p>
 
-    <!-- Trending Secrets Container -->
-    <div id="secrets-container">
-        <!-- Secrets will be loaded here via JavaScript -->
-    </div>
+  <!-- Secrets Container (medals + regular cards rendered here) -->
+  <div id="secrets-container"></div>
 
-    <!-- Loading Indicator -->
-    <div id="loading" class="loading" style="display: none;">
-        <div class="spinner"></div>
-        <p style="margin-top: 1rem; font-weight: 500;">Loading more trending secrets...</p>
+  <!-- Loading -->
+  <div id="loading" style="display:none;">
+    <div class="ww-loading">
+      <div class="ww-spinner"></div>
+      <span style="font-weight:600;font-size:13px;">Loading more trending secrets...</span>
     </div>
+  </div>
 
-    <!-- End Message -->
-    <div id="end" class="card" style="text-align: center; display: none; border-left-color: var(--ocean);">
-        <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">✅</span>
-        <h3 class="card-title" style="margin: 0;">You've seen all trending secrets!</h3>
-        <p style="color: var(--slate); margin-top: 0.5rem;">Check back later for more hot content.</p>
-    </div>
+  <!-- End -->
+  <div id="end" class="ww-end-card" style="display:none;">
+    <span class="big-emoji">✅</span>
+    <h3>You've seen all trending secrets!</h3>
+    <p>Check back later for more hot content.</p>
+  </div>
 </div>
 
 <script>
-    // Timezone conversion utilities
-    function formatTimestamp(utcTimestampStr) {
-        try {
-            const utcDate = new Date(utcTimestampStr.replace(' ', 'T') + 'Z');
-            return utcDate.toLocaleString('en-US', {
-                month: 'short', day: '2-digit', year: 'numeric',
-                hour: '2-digit', minute: '2-digit', hour12: true
-            });
-        } catch (e) { return utcTimestampStr; }
+  function formatRelativeTime(utcStr) {
+    try {
+      const diff = Math.floor((new Date() - new Date(utcStr.replace(' ','T')+'Z')) / 1000);
+      if (diff < 60)      return 'just now';
+      if (diff < 3600)    return Math.floor(diff/60)    + ' min ago';
+      if (diff < 86400)   return Math.floor(diff/3600)  + ' hr ago';
+      if (diff < 604800)  return Math.floor(diff/86400) + ' day' + (Math.floor(diff/86400)>1?'s':'') + ' ago';
+      if (diff < 2592000) return Math.floor(diff/604800)+ ' wk ago';
+      return Math.floor(diff/2592000) + ' mo ago';
+    } catch(e) { return utcStr; }
+  }
+
+  function calcCredits(secret) {
+    const rxTotal = secret.reactions
+      ? Object.values(secret.reactions).reduce((s,v) => s+(v||0), 0) : 0;
+    return rxTotal + (secret.comments || 0);
+  }
+
+  const typeConfig = {
+    'Confession': { emoji:'🤫', cls:'pt-confession', border:'3px solid #a685e2' },
+    'Question':   { emoji:'❓', cls:'pt-question',   border:'3px solid #4d96ff' },
+    'Rant':       { emoji:'😤', cls:'pt-rant',        border:'3px solid #f5576c' },
+    'Story':      { emoji:'📖', cls:'pt-story',       border:'3px solid #ffc93c' },
+    'Advice':     { emoji:'💡', cls:'pt-advice',      border:'3px solid #6bcfbc' },
+    'Hot Take':   { emoji:'🔥', cls:'pt-hot-take',    border:'3px solid #ff6b9d' },
+    'Gratitude':  { emoji:'🙏', cls:'pt-gratitude',   border:'3px solid #6bcfbc' },
+    'Humor':      { emoji:'😂', cls:'pt-humor',        border:'3px solid #ffab73' },
+    'Venting':    { emoji:'💭', cls:'pt-venting',     border:'3px solid #a685e2' },
+    'Update':     { emoji:'📢', cls:'pt-update',      border:'3px solid #4d96ff' },
+  };
+
+  let page = 1, loading = false, endReached = false;
+
+  async function loadTrending() {
+    if (loading || endReached) return;
+    loading = true;
+    document.getElementById('loading').style.display = 'block';
+
+    try {
+      const res = await fetch(`/trending_data?page=${page}`);
+      const data = await res.json();
+      const container = document.getElementById('secrets-container');
+
+      if (!data.secrets || data.secrets.length === 0) {
+        endReached = true;
+        document.getElementById('end').style.display = 'block';
+      } else {
+        data.secrets.forEach((secret, index) => {
+          const cfg = typeConfig[secret.post_type] || { emoji:'🏷️', cls:'pt-default', border:'3px solid #6bcfbc' };
+          const avatarSrc = secret.avatar_url || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(secret.posted_by)}&backgroundColor=667eea`;
+
+          // Top 3 on first page get medal cards
+          const isTop3 = (page === 1 && index < 3);
+          const medals = ['🥇','🥈','🥉'];
+          const goldBorder = ['3px solid #ffd700','3px solid #c0c0c0','3px solid #cd7f32'];
+          const medalClasses = ['gold','silver','bronze'];
+
+          const credits = calcCredits(secret);
+          // FIX: API returns secret.timestamp, secret.comments, secret.reactions{}
+          const timeStr = formatRelativeTime(secret.timestamp || '');
+
+          const sharedInner = `
+            <div class="post-header">
+              <div class="post-user">
+                <img src="${avatarSrc}" class="post-avatar" alt="">
+                <div>
+                  <span class="post-username">${secret.posted_by}</span>
+                  <span class="post-time">${timeStr}</span>
+                </div>
+              </div>
+              <span class="credits-badge">⭐ ${credits} credits</span>
+            </div>
+            <div class="post-content">
+              <h3 class="post-title">${secret.title}</h3>
+              <div class="post-tags">
+                <span class="post-type-badge ${cfg.cls}">${cfg.emoji} ${secret.post_type||'Post'}</span>
+              </div>
+            </div>`;
+
+          if (isTop3) {
+            const div = document.createElement('div');
+            div.className = 'medal-card';
+            div.style.borderLeft = goldBorder[index];
+            div.innerHTML =
+              `<div class="medal-badge ${medalClasses[index]}">${medals[index]}</div>
+               <a href="/secret/${secret.slug}" style="text-decoration:none;color:inherit;display:block;">
+                 ${sharedInner}
+               </a>`;
+            container.appendChild(div);
+          } else {
+            const div = document.createElement('div');
+            div.className = 'post-card';
+            div.innerHTML =
+              `<a href="/secret/${secret.slug}" style="text-decoration:none;color:inherit;display:block;">
+                 ${sharedInner}
+               </a>`;
+            container.appendChild(div);
+          }
+        });
+        page++;
+      }
+    } catch(e) {
+      console.error('Failed to load trending:', e);
+    } finally {
+      loading = false;
+      document.getElementById('loading').style.display = 'none';
     }
+  }
 
-    function formatRelativeTime(utcTimestampStr) {
-        try {
-            const utcDate = new Date(utcTimestampStr.replace(' ', 'T') + 'Z');
-            const now = new Date();
-            const diffSeconds = Math.floor((now - utcDate) / 1000);
-            
-            if (diffSeconds < 60) return "just now";
-            else if (diffSeconds < 3600) {
-                const minutes = Math.floor(diffSeconds / 60);
-                return `${minutes} minute${minutes !== 1 ? 's' : ''} ago`;
-            } else if (diffSeconds < 86400) {
-                const hours = Math.floor(diffSeconds / 3600);
-                return `${hours} hour${hours !== 1 ? 's' : ''} ago`;
-            } else if (diffSeconds < 604800) {
-                const days = Math.floor(diffSeconds / 86400);
-                return `${days} day${days !== 1 ? 's' : ''} ago`;
-            } else if (diffSeconds < 2592000) {
-                const weeks = Math.floor(diffSeconds / 604800);
-                return `${weeks} week${weeks !== 1 ? 's' : ''} ago`;
-            } else if (diffSeconds < 31536000) {
-                const months = Math.floor(diffSeconds / 2592000);
-                return `${months} month${months !== 1 ? 's' : ''} ago`;
-            } else {
-                const years = Math.floor(diffSeconds / 31536000);
-                return `${years} year${years !== 1 ? 's' : ''} ago`;
-            }
-        } catch (e) { return utcTimestampStr; }
+  loadTrending();
+
+  window.addEventListener('scroll', () => {
+    if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) {
+      loadTrending();
     }
-
-    let page = 1;
-    let loading = false;
-    let endReached = false;
-
-    async function loadTrending() {
-        if (loading || endReached) return;
-        loading = true;
-        document.getElementById("loading").style.display = "block";
-
-        const response = await fetch(`/trending_data?page=${page}`);
-        const data = await response.json();
-
-        const container = document.getElementById("secrets-container");
-
-        if (data.secrets.length === 0) {
-            endReached = true;
-            document.getElementById("end").style.display = "block";
-        } else {
-            data.secrets.forEach((secret, index) => {
-                const div = document.createElement("div");
-                div.className = "card";
-                div.style.position = "relative";
-                
-                // Determine border color based on rank
-                if (page === 1 && index === 0) {
-                    div.style.borderLeftColor = "var(--gold)";
-                } else if (page === 1 && index === 1) {
-                    div.style.borderLeftColor = "#c0c0c0"; // Silver
-                } else if (page === 1 && index === 2) {
-                    div.style.borderLeftColor = "#cd7f32"; // Bronze
-                } else {
-                    div.style.borderLeftColor = "var(--ocean)";
-                }
-                
-                // Add medal badge for top 3
-                let medalBadge = '';
-                if (page === 1 && index < 3) {
-                    const medals = ['🥇', '🥈', '🥉'];
-                    const bgColors = [
-                        'linear-gradient(135deg, #ffd700, #ffed4e)',
-                        'linear-gradient(135deg, #c0c0c0, #999999)',
-                        'linear-gradient(135deg, #cd7f32, #a0522d)'
-                    ];
-                    medalBadge = `
-                        <div style="position: absolute; top: -10px; right: -10px; width: 48px; height: 48px; background: ${bgColors[index]}; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); z-index: 1;">
-                            ${medals[index]}
-                        </div>
-                    `;
-                }
-                
-                div.innerHTML = `
-                    ${medalBadge}
-                    <a href="/secret/${secret.id}" style="text-decoration: none; color: inherit; display: block;">
-                        <h3 class="card-title" style="margin-bottom: 1rem; ${page === 1 && index < 3 ? 'padding-right: 3rem;' : ''}">
-                            ${secret.title}
-                        </h3>
-                        <div class="card-meta">
-                            <div style="background: rgba(255, 217, 61, 0.15); border: 2px solid var(--gold); padding: 0.625rem 1rem; border-radius: 20px; display: inline-flex; align-items: center; gap: 0.5rem;">
-                                <span style="font-size: 1.25rem;">📊</span>
-                                <span style="font-weight: 700; color: var(--midnight); font-size: 1.1rem;">${secret.avg_reach}</span>
-                                <span style="font-size: 0.85rem; color: var(--slate);">avg reach</span>
-                            </div>
-                            <span style="display: flex; align-items: center; gap: 0.25rem;">
-                                <span>👤</span>
-                                <span>${secret.posted_by}</span>
-                            </span>
-                        </div>
-                    </a>
-                `;
-                container.appendChild(div);
-            });
-            page++;
-        }
-
-        loading = false;
-        document.getElementById("loading").style.display = "none";
-    }
-
-    // Load first batch
-    loadTrending();
-
-    // Infinite scroll
-    window.addEventListener("scroll", () => {
-        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) {
-            loadTrending();
-        }
-    });
+  });
 </script>
 {% endblock %}

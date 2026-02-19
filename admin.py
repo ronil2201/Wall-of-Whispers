@@ -1,4 +1,4 @@
-from flask import render_template, request, redirect, url_for, session, flash
+from flask import render_template, request, redirect, url_for, session
 from functools import wraps
 from model import get_db
 import os
@@ -8,7 +8,6 @@ def admin_required(f):
     @wraps(f)
     def wrapper(*args, **kwargs):
         if not session.get('admin'):
-            flash('Please login to access the admin dashboard.', 'error')
             return redirect(url_for('admin_login'))
         return f(*args, **kwargs)
     return wrapper
@@ -25,21 +24,14 @@ def admin_login():
         
         if username == admin_username and password == admin_password:
             session['admin'] = True
-            flash('Welcome to Admin Dashboard!', 'success')
             return redirect(url_for('admin_dashboard'))
         else:
-            # Provide specific error messages
-            if username != admin_username:
-                flash('Invalid username. Please try again.', 'error')
-            else:
-                flash('Incorrect password. Please try again.', 'error')
             return render_template("admin_login.html", username=username)
     return render_template("admin_login.html")
 
 
 def admin_logout():
     session.pop('admin', None)
-    flash('You have been logged out from admin panel.', 'info')
     return redirect(url_for('home'))
 
 
@@ -102,7 +94,7 @@ def admin_user_secrets(identity):
     db = get_db()
     cursor = db.cursor()
     cursor.execute("""
-        SELECT id, title, category, timestamp
+        SELECT id, title, post_type, timestamp
         FROM secrets
         WHERE posted_by = ?
         ORDER BY timestamp DESC
@@ -117,7 +109,6 @@ def dismiss_report(report_id):
     cursor = db.cursor()
     cursor.execute("DELETE FROM reports WHERE id = ?", (report_id,))
     db.commit()
-    flash('Report dismissed successfully.', 'success')
     return redirect(url_for('admin_dashboard'))
 
 
@@ -129,7 +120,6 @@ def delete_secret(secret_id):
     cursor.execute("DELETE FROM comments WHERE secret_id = ?", (secret_id,))
     cursor.execute("DELETE FROM reports WHERE target_id = ? AND type = 'secret'", (secret_id,))
     db.commit()
-    flash('Secret and all related data deleted successfully.', 'success')
     return redirect(url_for('admin_dashboard'))
 
 
@@ -155,9 +145,6 @@ def delete_comment(comment_id):
         cursor.execute("UPDATE secrets SET comments = CASE WHEN comments > 0 THEN comments - 1 ELSE 0 END WHERE id = ?", (secret_id,))
         
         db.commit()
-        flash('Comment deleted successfully.', 'success')
-    else:
-        flash('Comment not found.', 'error')
     
     return redirect(url_for('admin_dashboard'))
 

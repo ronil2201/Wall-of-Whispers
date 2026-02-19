@@ -1,120 +1,274 @@
 {% extends "base.html" %}
 
-{% block title %}Admin Login - Secret Platform{% endblock %}
+{% block title %}Admin Login — Wall of Whispers{% endblock %}
 
 {% block content %}
-<div style="max-width: 500px; margin: 3rem auto; animation: fadeInUp 0.6s ease;">
-    <div class="card" style="border-left-color: var(--coral); text-align: center;">
-        <div style="margin-bottom: 2rem;">
-            <div style="width: 80px; height: 80px; background: var(--coral); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2.5rem;">
-                🛡️
-            </div>
-            <h1 class="card-title" style="margin-bottom: 0.5rem;">Admin Access</h1>
-            <p style="color: var(--slate);">Restricted area - Authorized personnel only</p>
-        </div>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 
-        <!-- Warning Banner -->
-        <div style="background: rgba(255, 107, 107, 0.15); border: 2px solid var(--coral); border-radius: 12px; padding: 1.25rem; margin-bottom: 2rem;">
-            <div style="display: flex; align-items: start; gap: 1rem; text-align: left;">
-                <span style="font-size: 1.5rem;">⚠️</span>
-                <div>
-                    <h4 style="font-weight: 600; color: var(--coral); margin-bottom: 0.5rem;">
-                        Administrator Login
-                    </h4>
-                    <p style="font-size: 0.85rem; color: var(--slate); margin: 0;">
-                        All access attempts are logged and monitored.
-                    </p>
-                </div>
-            </div>
-        </div>
+<style>
+  :root {
+    --bg-light: #f8f9fa;
+    --text-dark: #1a1a1a;
+    --text-medium: #4a5568;
+    --text-light: #718096;
+    --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --gradient-coral: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+    --coral: #f5576c;
+    --border-light: #e2e8f0;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  }
 
-        <form method="POST" style="text-align: left;">
-            <div class="form-group">
-                <label for="username" class="form-label">
-                    <span style="display: flex; align-items: center; gap: 0.5rem;">
-                        <span>🛡️</span>
-                        <span>Admin Username</span>
-                    </span>
-                </label>
-                <input 
-                    type="text" 
-                    id="username"
-                    name="username" 
-                    required 
-                    class="form-input"
-                    placeholder="Enter admin username"
-                >
-            </div>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
 
-            <div class="form-group">
-                <label for="password" class="form-label">
-                    <span style="display: flex; align-items: center; gap: 0.5rem;">
-                        <span>🔒</span>
-                        <span>Admin Password</span>
-                    </span>
-                </label>
-                <div style="position: relative;">
-                    <input 
-                        type="password" 
-                        id="password"
-                        name="password" 
-                        required 
-                        class="form-input"
-                        placeholder="Enter admin password"
-                        style="padding-right: 3rem;"
-                    >
-                    <button 
-                        type="button" 
-                        onclick="togglePassword()"
-                        style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.25rem; color: var(--slate);"
-                    >
-                        <span id="password-toggle-icon">👁️</span>
-                    </button>
-                </div>
-            </div>
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    background: #eef0f8;
+    color: var(--text-dark);
+    min-height: 100vh;
+  }
 
-            <button type="submit" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;">
-                🚪 Access Dashboard
-            </button>
-        </form>
+  /* ── Header ── */
+  .ww-header {
+    background: rgba(255,255,255,.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-light);
+    padding: 11px 20px;
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: var(--shadow-sm);
+  }
+  .ww-logo {
+    font-family: 'Caveat', cursive;
+    font-size: 24px;
+    font-weight: 700;
+    background: var(--gradient-1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
 
-        <div style="margin: 2rem 0; position: relative; text-align: center;">
-            <div style="position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--sand);"></div>
-        </div>
+  /* ── Form layout ── */
+  .form-wrap {
+    padding: 28px 24px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
 
-        <a href="{{ url_for('home') }}" style="color: var(--slate); text-decoration: none; font-size: 0.9rem;">
-            ← Back to Secrets
-        </a>
+  /* ── Card ── */
+  .form-card {
+    background: #fff;
+    border: 1px solid var(--border-light);
+    border-top: 3px solid var(--coral);
+    border-radius: 16px;
+    padding: 28px 24px;
+    box-shadow: var(--shadow-md);
+    animation: fadeUp 0.45s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Icon ── */
+  .form-icon {
+    width: 76px; height: 76px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.2rem;
+    margin: 0 auto 16px;
+    background: var(--gradient-coral);
+  }
+  .form-title {
+    font-size: 22px; font-weight: 800;
+    text-align: center; color: var(--text-dark); margin-bottom: 6px;
+  }
+  .form-sub {
+    font-size: 14px; color: var(--text-light);
+    text-align: center; margin-bottom: 22px;
+  }
+
+  /* ── Warning box ── */
+  .warn-box {
+    background: rgba(245,87,108,.08);
+    border: 2px solid rgba(245,87,108,.4);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex; gap: 10px; align-items: flex-start;
+    margin-bottom: 18px;
+    font-size: 20px;
+  }
+  .warn-title { font-size: 13px; font-weight: 700; color: #f5576c; margin-bottom: 2px; }
+  .warn-text  { font-size: 12px; color: var(--text-light); }
+
+  /* ── Fields ── */
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    display: block; font-size: 13px; font-weight: 700;
+    color: var(--text-dark); margin-bottom: 6px;
+  }
+  .form-input {
+    width: 100%; padding: 10px 14px;
+    background: var(--bg-light);
+    border: 1.5px solid var(--border-light);
+    border-radius: 9px;
+    font-size: 14px; font-family: inherit;
+    color: var(--text-dark);
+    transition: all .18s; outline: none;
+  }
+  .form-input:focus { border-color: var(--coral); background: #fff; }
+  .form-input-pw { position: relative; }
+  .form-input-pw .toggle-eye {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    font-size: 18px; color: var(--text-light);
+  }
+
+  /* ── Submit button ── */
+  .btn-submit {
+    width: 100%; padding: 13px;
+    background: var(--gradient-coral);
+    color: #fff; border: none; border-radius: 10px;
+    font-size: 15px; font-weight: 700;
+    cursor: pointer; font-family: inherit; margin-top: 6px;
+    transition: opacity .18s, transform .18s;
+    box-shadow: 0 4px 14px rgba(245,87,108,.35);
+  }
+  .btn-submit:hover { opacity: .9; transform: translateY(-1px); }
+  .btn-submit:active { transform: translateY(0); }
+
+  /* ── Back link ── */
+  .back-link {
+    display: block; text-align: center;
+    margin-top: 14px;
+    color: var(--text-light); font-size: 13px; text-decoration: none;
+    transition: color .18s;
+  }
+  .back-link:hover { color: var(--coral); }
+
+  /* ── Privacy / security note ── */
+  .privacy-note {
+    background: #fff;
+    border: 1px solid var(--border-light);
+    border-left: 3px solid var(--coral);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex; gap: 12px; align-items: flex-start;
+    margin-top: 14px;
+    box-shadow: var(--shadow-sm);
+    animation: fadeUp 0.55s ease both;
+  }
+  .pn-icon  { font-size: 22px; }
+  .pn-title { font-size: 13px; font-weight: 700; color: var(--text-dark); margin-bottom: 3px; }
+  .pn-text  { font-size: 12px; color: var(--text-light); }
+
+  /* ── Flash messages ── */
+  .flash { padding: 10px 16px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; font-weight: 600; }
+  .flash.error   { background: rgba(245,87,108,.1); color: #f5576c; border: 1.5px solid rgba(245,87,108,.25); }
+  .flash.success { background: rgba(107,207,188,.1); color: #5abda8; border: 1.5px solid rgba(107,207,188,.25); }
+</style>
+
+<!-- Header -->
+<header class="ww-header">
+  <a href="{{ url_for('home') }}" class="ww-logo">
+    <span>💬</span><span>Wall of Whispers</span>
+  </a>
+</header>
+
+<!-- Form -->
+<div class="form-wrap">
+  <div class="form-card">
+
+    <!-- Icon + heading -->
+    <div class="form-icon">🛡️</div>
+    <div class="form-title">Admin Access</div>
+    <div class="form-sub">Restricted — Authorised personnel only</div>
+
+    <!-- Warning banner -->
+    <div class="warn-box">
+      <span>⚠️</span>
+      <div>
+        <div class="warn-title">Administrator Login</div>
+        <div class="warn-text">All access attempts are logged and monitored.</div>
+      </div>
     </div>
 
-    <!-- Security Notice -->
-    <div class="card" style="margin-top: 2rem; border-left-color: var(--coral);">
-        <div style="display: flex; align-items: start; gap: 1rem;">
-            <span style="font-size: 1.5rem;">ℹ️</span>
-            <div>
-                <h4 style="font-weight: 600; color: var(--midnight); margin-bottom: 0.5rem;">
-                    Security Notice
-                </h4>
-                <p style="font-size: 0.9rem; color: var(--slate); margin: 0;">
-                    Unauthorized access attempts will be reported and may result in legal action.
-                </p>
-            </div>
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Form -->
+    <form method="POST">
+      <div class="form-group">
+        <label for="username" class="form-label">🛡️ Admin Username</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          required
+          class="form-input"
+          placeholder="Enter admin username"
+          autocomplete="username"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">🔑 Admin Password</label>
+        <div class="form-input-pw">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            required
+            class="form-input"
+            placeholder="Enter admin password"
+            style="padding-right: 42px;"
+            autocomplete="current-password"
+          >
+          <button type="button" class="toggle-eye" id="toggle-eye" onclick="togglePassword()">👁️</button>
         </div>
+      </div>
+
+      <button type="submit" class="btn-submit">🚪 Access Dashboard</button>
+    </form>
+
+    <a href="{{ url_for('home') }}" class="back-link">← Back to Secrets</a>
+  </div>
+
+  <!-- Security notice -->
+  <div class="privacy-note">
+    <span class="pn-icon">ℹ️</span>
+    <div>
+      <div class="pn-title">Security Notice</div>
+      <div class="pn-text">Unauthorised access attempts will be reported and may result in legal action.</div>
     </div>
+  </div>
 </div>
 
 <script>
-    function togglePassword() {
-        const passwordInput = document.getElementById('password');
-        const toggleIcon = document.getElementById('password-toggle-icon');
-        
-        if (passwordInput.type === 'password') {
-            passwordInput.type = 'text';
-            toggleIcon.textContent = '🙈';
-        } else {
-            passwordInput.type = 'password';
-            toggleIcon.textContent = '👁️';
-        }
+  function togglePassword() {
+    const input = document.getElementById('password');
+    const eye   = document.getElementById('toggle-eye');
+    if (input.type === 'password') {
+      input.type = 'text';
+      eye.textContent = '🙈';
+    } else {
+      input.type = 'password';
+      eye.textContent = '👁️';
     }
+  }
 </script>
 {% endblock %}

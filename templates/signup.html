@@ -1,114 +1,430 @@
 {% extends "base.html" %}
 
-{% block title %}Sign Up - Secret Platform{% endblock %}
+{% block title %}Sign Up — Wall of Whispers{% endblock %}
 
 {% block content %}
-<div style="max-width: 500px; margin: 3rem auto; animation: fadeInUp 0.6s ease;">
-    <div class="card" style="border-left-color: var(--ocean); text-align: center;">
-        <div style="margin-bottom: 2rem;">
-            <div style="width: 80px; height: 80px; background: var(--midnight); color: var(--cream); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2.5rem;">
-                🎭
-            </div>
-            <h1 class="card-title" style="margin-bottom: 0.5rem;">Create Your Identity</h1>
-            <p style="color: var(--slate);">Join the anonymous community today</p>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg-primary: #fafafa;
+    --bg-white: #ffffff;
+    --bg-light: #f8f9fa;
+    --text-dark: #1a1a1a;
+    --text-medium: #4a5568;
+    --text-light: #718096;
+    --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    --general: #6bcfbc;
+    --border-light: #e2e8f0;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    background: #eef0f8;
+    color: var(--text-dark);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .ww-header {
+    background: rgba(255,255,255,.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-light);
+    padding: 11px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: var(--shadow-sm);
+  }
+  .ww-logo {
+    font-family: 'Caveat', cursive;
+    font-size: 24px;
+    font-weight: 700;
+    background: var(--gradient-1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+
+  /* ── Form wrapper ── */
+  .form-wrap {
+    padding: 28px 24px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* ── Card ── */
+  .form-card {
+    background: #fff;
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 28px 24px;
+    box-shadow: var(--shadow-md);
+    animation: fadeUp 0.45s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(20px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* ── Icon ── */
+  .form-icon {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    margin: 0 auto 16px;
+  }
+  .form-title {
+    font-size: 22px;
+    font-weight: 800;
+    text-align: center;
+    color: var(--text-dark);
+    margin-bottom: 6px;
+  }
+  .form-sub {
+    font-size: 14px;
+    color: var(--text-light);
+    text-align: center;
+    margin-bottom: 22px;
+  }
+
+  /* ── Identity box ── */
+  .identity-box {
+    background: rgba(107,207,188,.12);
+    border: 2px solid var(--general);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 18px;
+    text-align: center;
+    position: relative;
+  }
+  .identity-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-light);
+    margin-bottom: 8px;
+  }
+  .identity-name {
+    font-family: 'Caveat', cursive;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-dark);
+    transition: opacity .25s;
+  }
+  .identity-hint {
+    font-size: 11px;
+    color: var(--text-light);
+    margin-top: 6px;
+  }
+  .reload-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--general);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .18s, transform .3s;
+  }
+  .reload-btn:hover { background: #5abda8; }
+  .reload-btn.spinning { transform: rotate(360deg); }
+
+  /* ── Fields ── */
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 6px;
+  }
+  .form-input {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--bg-light);
+    border: 1.5px solid var(--border-light);
+    border-radius: 9px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text-dark);
+    transition: all .18s;
+    outline: none;
+  }
+  .form-input:focus { border-color: #667eea; background: #fff; }
+  .form-hint { font-size: 12px; color: var(--text-light); margin-top: 5px; }
+  .form-input-pw { position: relative; }
+  .form-input-pw .toggle-eye {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    color: var(--text-light);
+    line-height: 1;
+  }
+
+  /* ── Buttons ── */
+  .btn-submit {
+    width: 100%;
+    padding: 13px;
+    background: var(--gradient-1);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 6px;
+    transition: opacity .18s, transform .18s;
+    box-shadow: 0 4px 14px rgba(102,126,234,.35);
+  }
+  .btn-submit:hover { opacity: .9; transform: translateY(-1px); }
+  .btn-submit:active { transform: translateY(0); }
+
+  .btn-outline {
+    width: 100%;
+    padding: 11px;
+    background: #fff;
+    color: #667eea;
+    border: 2px solid #667eea;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+    display: block;
+    text-decoration: none;
+    margin-top: 10px;
+    transition: all .18s;
+  }
+  .btn-outline:hover { background: rgba(102,126,234,.06); }
+
+  /* ── Divider ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-light);
+  }
+  .divider span { font-size: 13px; color: var(--text-light); font-weight: 500; }
+
+  /* ── Privacy note ── */
+  .privacy-note {
+    background: #fff;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-top: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .pn-icon { font-size: 22px; }
+  .pn-title { font-size: 13px; font-weight: 700; color: var(--text-dark); margin-bottom: 3px; }
+  .pn-text  { font-size: 12px; color: var(--text-light); }
+
+  /* ── Bottom nav ── */
+  .ww-bottom-nav {
+    background: rgba(255,255,255,.98);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0 8px;
+    box-shadow: 0 -4px 12px rgba(0,0,0,.05);
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    z-index: 10;
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    color: var(--text-light);
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav-item.active { color: #667eea; }
+  .nav-item .ni { font-size: 22px; line-height: 1; }
+
+  /* ── Flash messages ── */
+  .flash { padding: 10px 16px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; font-weight: 600; }
+  .flash.error { background: rgba(245,87,108,.1); color: #f5576c; border: 1.5px solid rgba(245,87,108,.25); }
+  .flash.success { background: rgba(107,207,188,.1); color: #5abda8; border: 1.5px solid rgba(107,207,188,.25); }
+
+  /* bottom nav spacing */
+  .form-page-body { padding-bottom: 80px; }
+</style>
+
+<div class="form-page-body">
+  <!-- Header -->
+  <header class="ww-header">
+    <a href="{{ url_for('home') }}" class="ww-logo">
+      <span>💬</span><span>Wall of Whispers</span>
+    </a>
+  </header>
+
+  <!-- Form -->
+  <div class="form-wrap">
+    <div class="form-card">
+
+      <!-- Icon + title -->
+      <div class="form-icon" style="background: var(--gradient-4);">🎭</div>
+      <div class="form-title">Create Your Identity</div>
+      <div class="form-sub">Join the anonymous community today</div>
+
+      <!-- Flash messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- Generated identity display -->
+      <div class="identity-box">
+        <button type="button" class="reload-btn" id="reload-btn" title="Generate a new identity" onclick="reloadIdentity()">🔄</button>
+        <div class="identity-label">Your Anonymous Identity</div>
+        <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:6px;">
+          <span style="font-size:22px;">🎭</span>
+          <div class="identity-name" id="identity-display">{{ identity }}</div>
+        </div>
+        <div class="identity-hint">This is your unique identifier — remember it!<br>Click 🔄 to generate a new one.</div>
+      </div>
+
+      <!-- Form -->
+      <form method="POST" action="{{ url_for('signup') }}">
+        <input type="hidden" name="identity" id="identity-hidden" value="{{ identity }}">
+
+        <div class="form-group">
+          <label for="password" class="form-label">Create Password</label>
+          <div class="form-input-pw">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              minlength="6"
+              class="form-input"
+              placeholder="Choose a strong password (min 6 chars)"
+              style="padding-right: 42px;"
+              autocomplete="new-password"
+            >
+            <button type="button" class="toggle-eye" id="toggle-eye" onclick="togglePassword()">👁️</button>
+          </div>
+          <div class="form-hint">Use a secure password to protect your identity</div>
         </div>
 
-        <!-- Generated Identity Display -->
-        <div style="background: rgba(78, 205, 196, 0.15); border: 2px solid var(--ocean); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
-            <p style="font-size: 0.85rem; color: var(--slate); margin-bottom: 0.5rem; font-weight: 600;">
-                Your Anonymous Identity
-            </p>
-            <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.75rem;">
-                <span style="font-size: 1.5rem;">🎭</span>
-                <p style="font-family: 'DM Serif Display', serif; font-size: 1.75rem; color: var(--midnight); margin: 0;">
-                    {{ identity }}
-                </p>
-            </div>
-            <p style="font-size: 0.8rem; color: var(--slate);">
-                This is your unique anonymous identifier. Remember it!
-            </p>
-        </div>
+        <button type="submit" class="btn-submit">🚀 Create Account</button>
+      </form>
 
-        <form method="POST" action="{{ url_for('signup') }}" style="text-align: left;">
-            <input type="hidden" name="identity" value="{{ identity }}">
-            
-            <div class="form-group">
-                <label for="password" class="form-label">Create Password</label>
-                <div style="position: relative;">
-                    <input 
-                        type="password" 
-                        id="password"
-                        name="password" 
-                        required 
-                        minlength="6"
-                        class="form-input"
-                        placeholder="Choose a strong password (min 6 characters)"
-                        style="padding-right: 3rem;"
-                    >
-                    <button 
-                        type="button" 
-                        onclick="togglePassword()"
-                        style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.25rem; color: var(--slate);"
-                    >
-                        <span id="password-toggle-icon">👁️</span>
-                    </button>
-                </div>
-                <p style="font-size: 0.85rem; color: var(--slate); margin-top: 0.5rem;">
-                    Use a secure password to protect your identity
-                </p>
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
-                🚀 Create Account
-            </button>
-        </form>
-
-        <div style="margin: 2rem 0; position: relative; text-align: center;">
-            <div style="position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--sand);"></div>
-            <span style="position: relative; background: white; padding: 0 1rem; color: var(--slate); font-size: 0.9rem;">
-                Already have an identity?
-            </span>
-        </div>
-
-        <a href="{{ url_for('login') }}" class="btn btn-outline" style="width: 100%; text-align: center;">
-            🔓 Sign in instead
-        </a>
+      <!-- Divider + login link -->
+      <div class="divider"><span>Already have an identity?</span></div>
+      <a href="{{ url_for('login') }}" class="btn-outline">🔓 Sign in instead</a>
     </div>
 
-    <div style="text-align: center; margin-top: 2rem;">
-        <a href="{{ url_for('home') }}" style="color: var(--slate); text-decoration: none; font-size: 0.9rem;">
-            ← Back to Home
-        </a>
+    <!-- Privacy note -->
+    <div class="privacy-note">
+      <span class="pn-icon">🔒</span>
+      <div>
+        <div class="pn-title">Privacy First</div>
+        <div class="pn-text">Your identity is anonymous and secure. We never share your information.</div>
+      </div>
     </div>
+  </div>
 
-    <!-- Privacy Notice -->
-    <div class="card" style="margin-top: 2rem; border-left-color: var(--ocean);">
-        <div style="display: flex; align-items: start; gap: 1rem;">
-            <span style="font-size: 1.5rem;">🔒</span>
-            <div>
-                <h4 style="font-weight: 600; color: var(--midnight); margin-bottom: 0.5rem;">
-                    Privacy First
-                </h4>
-                <p style="font-size: 0.9rem; color: var(--slate); margin: 0;">
-                    Your identity is anonymous and secure. We never share your information.
-                </p>
-            </div>
-        </div>
-    </div>
+  <!-- Bottom Nav -->
+  <nav class="ww-bottom-nav">
+    <a href="{{ url_for('home') }}" class="nav-item">
+      <span class="ni">🏠</span>Home
+    </a>
+    <a href="{{ url_for('login') }}" class="nav-item">
+      <span class="ni">🔐</span>Login
+    </a>
+    <a href="{{ url_for('signup') }}" class="nav-item active">
+      <span class="ni">✨</span>Sign Up
+    </a>
+  </nav>
 </div>
 
 <script>
-    function togglePassword() {
-        const passwordInput = document.getElementById('password');
-        const toggleIcon = document.getElementById('password-toggle-icon');
-        
-        if (passwordInput.type === 'password') {
-            passwordInput.type = 'text';
-            toggleIcon.textContent = '🙈';
-        } else {
-            passwordInput.type = 'password';
-            toggleIcon.textContent = '👁️';
-        }
+  function togglePassword() {
+    const input = document.getElementById('password');
+    const eye   = document.getElementById('toggle-eye');
+    if (input.type === 'password') {
+      input.type = 'text';
+      eye.textContent = '🙈';
+    } else {
+      input.type = 'password';
+      eye.textContent = '👁️';
     }
+  }
+
+  function reloadIdentity() {
+    const btn     = document.getElementById('reload-btn');
+    const display = document.getElementById('identity-display');
+    const hidden  = document.getElementById('identity-hidden');
+
+    btn.style.transition = 'transform 0.3s ease';
+    btn.style.transform  = 'rotate(360deg)';
+    display.style.opacity = '0';
+
+    fetch('/api/new-identity')
+      .then(r => r.json())
+      .then(data => {
+        display.textContent = data.identity;
+        hidden.value = data.identity;
+      })
+      .catch(() => {
+        window.location.reload();
+      })
+      .finally(() => {
+        setTimeout(() => {
+          btn.style.transform = 'rotate(0deg)';
+          display.style.opacity = '1';
+        }, 300);
+      });
+  }
 </script>
 {% endblock %}
